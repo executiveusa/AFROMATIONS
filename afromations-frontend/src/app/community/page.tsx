@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
-import { MediaSlot, PageIntro, SectionLabel } from '@/components/site-primitives'
+import { PageIntro, SectionLabel } from '@/components/site-primitives'
 
 export const metadata: Metadata = {
   title: 'Community — AFROMATIONS',
@@ -35,39 +35,6 @@ export default function CommunityPage() {
                 <p className="mt-5 text-sm leading-7 text-(--af-grey-light)">{body}</p>
               </article>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <SectionLabel>Project proof</SectionLabel>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <MediaSlot label="Community project 01 — photography / short film / credits" className="min-h-[320px]" />
-            <MediaSlot label="Community project 02 — process / participants / outcome" className="min-h-[320px]" />
-            <MediaSlot label="Community project 03 — partner / place / finished work" className="min-h-[320px]" />
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-white/8 px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.1fr_.9fr]">
-          <div>
-            <SectionLabel>Opportunities</SectionLabel>
-            <h2 className="mt-4 text-3xl font-bold tracking-[-.04em] sm:text-5xl" style={{fontFamily:'Sora, sans-serif'}}>
-              Put real openings here when they exist.
-            </h2>
-            <p className="mt-6 max-w-2xl text-sm leading-7 text-(--af-grey-light)">
-              Paid calls for artists, youth opportunities, commissions, volunteer needs, and community partners should be listed with requirements, dates, contact paths, and compensation where applicable.
-            </p>
-          </div>
-          <div className="border border-dashed border-white/15 p-8 text-sm leading-7 text-white/35">
-            ACTIVE OPPORTUNITY SLOT<br/><br/>
-            Role / project<br/>
-            Who it is for<br/>
-            Compensation<br/>
-            Deadline<br/>
-            Apply link
           </div>
         </div>
       </section>

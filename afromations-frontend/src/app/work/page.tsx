@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
-import { MediaSlot, PageIntro, SectionLabel } from '@/components/site-primitives'
+import { PageIntro, SectionLabel } from '@/components/site-primitives'
 
 export const metadata: Metadata = {
   title: 'Work — AFROMATIONS',
@@ -58,7 +58,6 @@ export default function WorkPage() {
               href={project.href}
               className="group overflow-hidden border border-white/8 bg-white/[.012] transition-colors hover:border-white/20 hover:bg-white/[.025]"
             >
-              <MediaSlot label={project.media} className="min-h-[300px] sm:min-h-[380px]" />
               <div className="p-6 sm:p-8">
                 <div className="flex items-center justify-between gap-6">
                   <span className="text-[10px] font-semibold tracking-[0.2em] text-(--af-gold) uppercase">{project.kicker}</span>

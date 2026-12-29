@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { API_URL } from '@/lib/utils'
 
 const ARTIST_TYPES = [
   'Tattoo artist',
@@ -25,7 +24,7 @@ const INTERESTS = [
   'Drops and campaign launches',
 ]
 
-type ApplicationPath = 'artist' | 'hana'
+type ApplicationPath = 'artist' | 'project' | 'hana'
 type OriginalCharacterStatus = 'yes' | 'in_progress' | 'no'
 
 interface FormState {
@@ -69,7 +68,7 @@ export function ApplicationForm() {
 
   useEffect(() => {
     const path = new URLSearchParams(window.location.search).get('path')
-    if (path === 'hana' || path === 'artist') {
+    if (path === 'hana' || path === 'artist' || path === 'project') {
       setForm((current) => ({ ...current, path }))
     }
   }, [])
@@ -92,12 +91,16 @@ export function ApplicationForm() {
       setErrorMsg('Name and email are required.')
       return
     }
-    if (!form.age21Confirmed) {
+    if (form.path !== 'project' && !form.age21Confirmed) {
       setErrorMsg('You must confirm that you are 21 or older.')
       return
     }
-    if (form.artistType.length === 0) {
+    if (form.path === 'artist' && form.artistType.length === 0) {
       setErrorMsg('Select at least one artist type.')
+      return
+    }
+    if (form.path === 'project' && !form.collaborationGoal.trim()) {
+      setErrorMsg('Tell us about your project.')
       return
     }
     if (!form.consent) {
@@ -107,31 +110,15 @@ export function ApplicationForm() {
 
     setStatus('submitting')
 
-    const applicationBrief = [
-      `Application path: ${form.path === 'artist' ? 'Founding artist roster' : 'Hana Character Launch Agent'}`,
-      `City / studio: ${form.cityAndShop || 'Not provided'}`,
-      `Goal: ${form.collaborationGoal || 'Not provided'}`,
-    ].join('\n')
-
     const payload = {
-      name: form.name.trim(),
-      email: form.email.trim(),
-      age21Confirmed: form.age21Confirmed,
-      artistType: form.artistType,
-      portfolioUrl: form.portfolioUrl.trim(),
-      instagram: form.instagram.trim(),
-      twitter: '',
-      hasOriginalCharacters: form.hasOriginalCharacters,
-      wantHanaToHelp: applicationBrief,
-      interests: form.interests,
-      interestedInDemo: form.path === 'hana',
-      openToBuildInPublic: form.openToBuildInPublic,
-      budgetRange: form.path === 'artist' ? 'Artist roster — no fee' : form.budgetRange,
-      consent: form.consent,
+      ...form,
+      kind: form.path,
+      message: form.collaborationGoal.trim(),
+      artistType: form.path === 'artist' ? form.artistType : [],
     }
 
     try {
-      const response = await fetch(`${API_URL}/artist-application`, {
+      const response = await fetch('/api/intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -146,7 +133,7 @@ export function ApplicationForm() {
     } catch (error) {
       console.error('Artist application failed', error)
       setStatus('error')
-      setErrorMsg('The form could not be submitted. Please try again or contact AFROMATIONS directly.')
+      setErrorMsg('The form could not be submitted. Please try again in a few minutes.')
     }
   }
 
@@ -154,9 +141,9 @@ export function ApplicationForm() {
     return (
       <div className="border border-emerald-500/30 bg-emerald-500/10 p-8 text-center" role="status">
         <div className="text-3xl text-emerald-300" aria-hidden="true">✓</div>
-        <h2 className="mt-3 text-2xl font-bold" style={{ fontFamily: 'Sora, sans-serif' }}>Application received.</h2>
+        <h2 className="mt-3 text-2xl font-bold" style={{ fontFamily: 'Sora, sans-serif' }}>Received.</h2>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-(--af-grey-light)">
-          We review applications personally. We will contact you by email if the founding circle or Hana installation is a fit.
+          We review every message personally and will reply by email if it is a fit.
         </p>
       </div>
     )
@@ -166,7 +153,7 @@ export function ApplicationForm() {
     <form onSubmit={submit} className="space-y-8" noValidate>
       <fieldset>
         <legend className="text-xs font-semibold tracking-wide text-(--af-grey-light)">How do you want to work with us?</legend>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <button
             type="button"
             onClick={() => setForm((current) => ({ ...current, path: 'artist' }))}
@@ -182,6 +169,19 @@ export function ApplicationForm() {
           </button>
           <button
             type="button"
+            onClick={() => setForm((current) => ({ ...current, path: 'project' }))}
+            className={`min-h-24 border p-4 text-left transition-colors ${
+              form.path === 'project'
+                ? 'border-(--af-red) bg-(--af-red)/10'
+                : 'border-white/10 bg-white/5 hover:border-white/25'
+            }`}
+            aria-pressed={form.path === 'project'}
+          >
+            <span className="block text-sm font-semibold">I Have a Project</span>
+            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Art, animation, mural, event or story work. Tell us what you need.</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setForm((current) => ({ ...current, path: 'hana' }))}
             className={`min-h-24 border p-4 text-left transition-colors ${
               form.path === 'hana'
@@ -190,8 +190,8 @@ export function ApplicationForm() {
             }`}
             aria-pressed={form.path === 'hana'}
           >
-            <span className="block text-sm font-semibold">Hire Hana — $1,495</span>
-            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Done-for-you character studio installation. Payment plan available.</span>
+            <span className="block text-sm font-semibold">Ask About Hana</span>
+            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">A studio assistant built around your character. In development.</span>
           </button>
         </div>
       </fieldset>
@@ -232,6 +232,7 @@ export function ApplicationForm() {
         />
       </label>
 
+      {form.path === 'artist' && (
       <fieldset>
         <legend className="text-xs text-(--af-grey-light)">Artist type * — select all that apply</legend>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -255,6 +256,7 @@ export function ApplicationForm() {
           })}
         </div>
       </fieldset>
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
@@ -279,6 +281,7 @@ export function ApplicationForm() {
         </label>
       </div>
 
+      {form.path !== 'project' && (
       <fieldset>
         <legend className="text-xs text-(--af-grey-light)">Do you have original characters or original flash?</legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -303,12 +306,15 @@ export function ApplicationForm() {
           ))}
         </div>
       </fieldset>
+      )}
 
       <label className="block">
         <span className="mb-2 block text-xs text-(--af-grey-light)">
           {form.path === 'artist'
             ? 'What kind of collaboration or promotion would help you most?'
-            : 'What do you want Hana to build around your character?'}
+            : form.path === 'project'
+              ? 'Your project: what it is, when you need it, and your budget range *'
+              : 'What do you want Hana to build around your character?'}
         </span>
         <textarea
           rows={5}
@@ -319,6 +325,7 @@ export function ApplicationForm() {
         />
       </label>
 
+      {form.path === 'artist' && (
       <fieldset>
         <legend className="text-xs text-(--af-grey-light)">Areas of interest</legend>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -342,31 +349,11 @@ export function ApplicationForm() {
           })}
         </div>
       </fieldset>
-
-      {form.path === 'hana' && (
-        <fieldset>
-          <legend className="text-xs text-(--af-grey-light)">Preferred payment option</legend>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {['$1,495 paid in full', '3 payments of $550 — $1,650 total'].map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setForm((current) => ({ ...current, budgetRange: option }))}
-                className={`border px-4 py-3 text-xs transition-colors ${
-                  form.budgetRange === option
-                    ? 'border-(--af-red) bg-(--af-red)/15 text-(--af-cream)'
-                    : 'border-white/10 text-(--af-grey-light) hover:border-white/30'
-                }`}
-                aria-pressed={form.budgetRange === option}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </fieldset>
       )}
 
       <div className="space-y-3 border border-white/10 bg-white/5 p-5">
+        {form.path !== 'project' && (
+          <>
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
@@ -387,6 +374,8 @@ export function ApplicationForm() {
           />
           <span className="text-sm text-(--af-grey-light)">I confirm that I am 21 years of age or older. *</span>
         </label>
+          </>
+        )}
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
@@ -415,7 +404,9 @@ export function ApplicationForm() {
           ? 'Submitting…'
           : form.path === 'artist'
             ? 'Submit Artist Application'
-            : 'Apply for the Hana Installation'}
+            : form.path === 'project'
+              ? 'Send Project Request'
+              : 'Ask About Hana'}
       </button>
 
       <p className="text-center text-[10px] leading-relaxed text-(--af-grey-light)">

@@ -78,18 +78,18 @@ export function ImpactIntakeForm({ formType, title, description, fields, onSucce
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/impact/intake', {
+      const response = await fetch('/api/intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          intake_type: formType,
+          kind: formType,
           name: formData.name,
           email: formData.email,
           phone: formData.phone || null,
           organization: formData.organization || null,
           neighborhood: formData.neighborhood || null,
-          project_type: formData.projectType || null,
-          budget_range: formData.budgetRange || null,
+          projectType: formData.projectType || null,
+          budgetRange: formData.budgetRange || null,
           timeline: formData.timeline || null,
           message: formData.message,
           consent: formData.consent,
