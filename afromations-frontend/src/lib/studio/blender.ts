@@ -36,7 +36,8 @@ export function parseLook(text: string): Look | null {
 
 export function blenderScript(look: Look) {
   return `# ${look.name}: a chibi character made with Hana. Run in Blender 4 or newer.
-import bpy, bmesh, json, math
+# No window needed: blender -b -P hana-character.py -- --render character.png --glb character.glb
+import bpy, bmesh, json, math, os, sys
 from mathutils import Vector
 
 LOOK = json.loads(r'''${JSON.stringify(look)}''')
@@ -234,4 +235,19 @@ scene.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.32, 0.3, 0.36, 1)
 scene.view_settings.view_transform = "Standard"
+
+# Without opening Blender:  blender -b -P hana-character.py -- --render character.png --glb character.glb
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+def option(flag):
+    return os.path.abspath(args[args.index(flag) + 1]) if flag in args[:-1] else None
+
+if option("--glb"):
+    bpy.ops.export_scene.gltf(filepath=option("--glb"), export_format="GLB", export_apply=True)
+if option("--render"):
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 24
+    scene.render.resolution_x = scene.render.resolution_y = 1024
+    scene.render.filepath = option("--render")
+    bpy.ops.render.render(write_still=True)
 `

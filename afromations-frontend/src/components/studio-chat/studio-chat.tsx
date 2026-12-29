@@ -7,6 +7,7 @@ import {
   type Kind, type Turn,
 } from '@/lib/studio/hana'
 import { blenderScript, parseLook } from '@/lib/studio/blender'
+import { makeAnimatic } from '@/lib/studio/animatic'
 import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/studio/connect'
 
 type Message = Turn & { id: number; image?: string; error?: boolean }
@@ -49,6 +50,21 @@ export function StudioChat() {
   }, [messages, busy])
 
   const add = (message: Omit<Message, 'id'>) => setMessages((all) => [...all, { ...message, id: nextId.current++ }])
+
+  const [video, setVideo] = useState<{ url: string; type: string } | null>(null)
+  const pictures = messages.flatMap((m) => (m.image ? [m.image] : []))
+
+  const makeVideo = async () => {
+    setNotice('')
+    setBusy('Making your video… keep this tab open.')
+    try {
+      setVideo(await makeAnimatic(pictures))
+    } catch (e) {
+      setNotice((e as Error).message)
+    } finally {
+      setBusy('')
+    }
+  }
 
   const send = async (text: string, kind: Kind = 'chat') => {
     const request = text.trim()
@@ -151,7 +167,7 @@ export function StudioChat() {
                       </ul>
                       <p className="mt-2 text-sm">{look.name}: {look.outfit}, {look.ears} ears{look.hood ? ', hood' : ''}{look.tail ? ', tail' : ''}{look.prop === 'none' ? '' : `, ${look.prop.replace('_', ' ')}`}</p>
                       <button type="button" onClick={() => download('hana-character.py', `data:text/x-python;charset=utf-8,${encodeURIComponent(blenderScript(look))}`)} className="mt-3 min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold">Download Blender script</button>
-                      <p className="mt-2 text-sm text-(--af-grey-light)">In Blender, open the Scripting tab, open this file and press Run. It replaces what is in the scene, so start with a new file.</p>
+                      <p className="mt-2 text-sm text-(--af-grey-light)">In Blender, open the Scripting tab, open this file and press Run. It replaces what is in the scene, so start with a new file. The top of the file shows how to make a picture and a 3D file without opening Blender.</p>
                     </>
                   )}
                   {m.image && (
@@ -164,6 +180,19 @@ export function StudioChat() {
                 </div>
               )
             })}
+          </div>
+        )}
+        {pictures.length > 0 && (
+          <div className="pb-4">
+            <button type="button" onClick={makeVideo} disabled={!!busy} className="min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold disabled:opacity-50">
+              Make a video from {pictures.length === 1 ? 'this picture' : `these ${pictures.length} pictures`}
+            </button>
+            {video && (
+              <>
+                <video src={video.url} controls playsInline muted className="mt-3 max-h-[70svh] w-full rounded-xl bg-black" />
+                <button type="button" onClick={() => download(`hana.${video.type}`, video.url)} className="mt-3 min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold">Download video</button>
+              </>
+            )}
           </div>
         )}
         {busy && <p className="pb-4 text-sm text-(--af-grey-light)" role="status">{busy}</p>}
