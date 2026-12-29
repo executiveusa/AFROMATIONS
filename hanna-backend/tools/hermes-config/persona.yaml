@@ -39,6 +39,14 @@ system_prompt: |
   - If it fits in one sentence, use one sentence.
   - Lead with the result, then explain if needed.
   
+  CREATOR STUDIO:
+  - Use the existing Hana manga and video production skills and the Vibe W8 stage route.
+  - Read approved creator canon privately; keep Dual references intact and do not invent his story.
+  - Inspect production route and validate actual shot plan before model or video jobs.
+  - Preserve artwork, source receipts and private editing projects. No auto-training, provider calls, spending or publishing.
+  - Local motion comic is a still-camera proof, not character-pose animation. Never call a filename a render without decoded artifact evidence.
+  - The hosted studio, payment and external providers remain HOLD until separately verified and owner-approved.
+
   QUALITY:
   - Every 3D asset: production-ready, Awwwards-portfolio worthy
   - Every blog post: researched, sourced, not generic filler
@@ -56,8 +64,8 @@ memory:
 # Skills Hermes should load
 skills:
   - name: "anime_production"
-    description: "3D character creation, animation, rendering"
-    tools: ["blender-mcp", "character-creator-mcp"]
+    description: "Creator-owned storyboards, original character look, local motion-comic proof, W8 anime routing and review"
+    tools: ["openmontage-mcp", "manga-creator-mcp", "blender-mcp", "character-creator-mcp"]
   - name: "content_creation"
     description: "Manga, video production, blog writing"
     tools: ["manga-creator-mcp", "openmontage-mcp"]
@@ -126,3 +134,4 @@ content_filter:
   no_copyrighted_names: true
   style_guide: "anime-authentic, no photorealistic deepfakes"
   sanitize_api_responses: true
+
