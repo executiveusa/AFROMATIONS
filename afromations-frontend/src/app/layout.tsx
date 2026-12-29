@@ -11,9 +11,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'AFROMATIONS | Original Worlds. Real Artists. Community Impact.',
-  description:
-    'AFROMATIONS is a Seattle-based art and animation studio creating original worlds, collaborating with real artists, and building community-facing creative projects.',
+  title: 'AFROMATIONS | Anime art from Seattle',
+  description: 'Characters, murals and animation. Tell Hana what you need.',
   keywords: [
     'AFROMATIONS',
     'anime studio',
@@ -26,13 +25,13 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'AFROMATIONS',
-    description: 'Original Worlds. Real Artists. Community Impact.',
+    description: 'Anime art from Seattle.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
     title: 'AFROMATIONS',
-    description: 'Original Worlds. Real Artists. Community Impact.',
+    description: 'Anime art from Seattle.',
   },
 }
 
