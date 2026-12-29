@@ -2,5 +2,10 @@
   "framework": "nextjs",
   "buildCommand": "cd afromations-frontend && npm install --legacy-peer-deps && npm run build",
   "installCommand": "echo 'skip root install'",
-  "outputDirectory": "afromations-frontend/.next"
+  "outputDirectory": "afromations-frontend/.next",
+  "git": {
+    "deploymentEnabled": {
+      "land-the-plane/hold-printify-readiness-20261228": false
+    }
+  }
 }
