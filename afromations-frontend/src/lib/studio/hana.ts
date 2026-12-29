@@ -21,7 +21,7 @@ const TASKS: Record<Kind, string> = {
   chat: '',
   character: 'Write a short character sheet: name, one line pitch, look, outfit, palette, personality, three expressions.',
   manga: 'Write page one as 4 to 6 numbered panels (right to left reading). For each: shot, action, dialogue.',
-  model3d: 'Reply with one short sentence, then a single python code block for Blender 4 or newer using only bpy and math. It must clear the scene, build the stylized character from primitives with named objects and simple materials, add a camera and a light. No file access, no network, no imports other than bpy, math and mathutils.',
+  model3d: 'Reply with one short sentence, then a single python code block of at most 150 lines for Blender 4 or newer using only bpy and math. It must clear the scene, build the stylized character from primitives with named objects and simple materials, add a camera and a light. No file access, no network, no imports other than bpy, math and mathutils.',
   short: 'Write a 30 second shot list: shot number, seconds, framing, action, camera move, sound. Then the three character or background pictures to make first.',
 }
 
@@ -38,7 +38,7 @@ export type Turn = { role: 'user' | 'assistant'; content: string }
 
 export function chatBody(model: string, kind: Kind, history: Turn[]) {
   const system = TASKS[kind] ? `${SYSTEM}\n\nFor this request: ${TASKS[kind]}` : SYSTEM
-  return { model, max_tokens: 3000, messages: [{ role: 'system', content: system }, ...history.slice(-12)] }
+  return { model, max_tokens: 16000, reasoning: { effort: 'low' }, messages: [{ role: 'system', content: system }, ...history.slice(-12)] }
 }
 
 export function friendlyError(status: number, message = '') {
@@ -63,7 +63,7 @@ export async function askHana(key: string, model: string, kind: Kind, history: T
   const data = await post('/chat/completions', key, chatBody(model, kind, history))
   const text = data.choices?.[0]?.message?.content
   if (!text) throw new Error(friendlyError(500, 'empty reply'))
-  return text
+  return data.choices[0].finish_reason === 'length' ? `${text}\n\n(The reply was cut off. Ask Hana to continue.)` : text
 }
 
 export async function drawImage(key: string, model: string, prompt: string): Promise<string> {
