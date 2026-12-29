@@ -195,8 +195,8 @@ export function ApplicationForm() {
             }`}
             aria-pressed={form.path === 'hana'}
           >
-            <span className="block text-sm font-semibold">Ask About Hana</span>
-            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">A studio assistant built around your character. In development.</span>
+            <span className="block text-sm font-semibold">Hana for your own work</span>
+            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Not available yet. Ask and we will tell you when it is.</span>
           </button>
         </div>
       </fieldset>
@@ -233,7 +233,7 @@ export function ApplicationForm() {
           value={form.cityAndShop}
           onChange={(event) => setForm((current) => ({ ...current, cityAndShop: event.target.value }))}
           className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-          placeholder="Seattle — Example Tattoo Studio"
+          placeholder="City, studio or shop"
         />
       </label>
 
@@ -411,7 +411,7 @@ export function ApplicationForm() {
             ? 'Submit Artist Application'
             : form.path === 'project'
               ? 'Send Project Request'
-              : 'Ask About Hana'}
+              : 'Send question'}
       </button>
 
       <p className="text-center text-[10px] leading-relaxed text-(--af-grey-light)">

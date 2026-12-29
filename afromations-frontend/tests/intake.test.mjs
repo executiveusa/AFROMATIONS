@@ -28,3 +28,13 @@ test('unknown fields are dropped and long text is cut', () => {
 test('role is stored', () => {
   assert.equal(parseIntake({ ...base, kind: 'volunteer', message: 'x', role: 'sponsor' }).entry.role, 'sponsor')
 })
+
+const { hanaRequest } = await import('../src/lib/hana-request.ts')
+
+test('a finished Hana chat is a valid project request', () => {
+  const answers = { projectType: 'A mural', details: 'A wall on Rainier Ave', timeline: 'No rush', name: 'Test Person', email: 'test@example.com' }
+  const result = parseIntake(hanaRequest(answers, true))
+  assert.equal(result.ok, true)
+  assert.equal(result.entry.projectType, 'A mural')
+  assert.equal(parseIntake(hanaRequest(answers, false)).ok, false)
+})

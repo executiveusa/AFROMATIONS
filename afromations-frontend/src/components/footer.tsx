@@ -1,10 +1,8 @@
 const footerLinks = [
-  { label: 'Work', href: '/work' },
-  { label: 'Artists', href: '/artists' },
+  { label: 'Hana', href: '/hana' },
+  { label: 'DUAL', href: '/dual' },
+  { label: 'Artists', href: '/apply?path=artist' },
   { label: 'Community', href: '/community' },
-  { label: 'Stories', href: '/stories' },
-  { label: 'Studio', href: '/studio' },
-  { label: 'Shop', href: '/store' },
 ]
 
 export function Footer() {
@@ -15,7 +13,7 @@ export function Footer() {
           <div>
             <a href="/" className="text-sm font-bold tracking-[0.16em] text-(--af-cream)">AFROMATIONS</a>
             <div className="mt-3 max-w-md text-xs leading-6 text-(--af-grey-light)">
-              Original Worlds. Real Artists. Community Impact.
+              Anime art from Seattle.
             </div>
           </div>
 
@@ -30,7 +28,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-white/8 pt-5 text-[11px] text-white/30 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} AFROMATIONS</span>
-          <a href="/apply?path=project" className="transition-colors hover:text-(--af-cream)">Work With Us</a>
+          <a href="/#hana" className="transition-colors hover:text-(--af-cream)">Talk to Hana</a>
         </div>
       </div>
     </footer>
