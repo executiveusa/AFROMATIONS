@@ -75,3 +75,7 @@ First independent slice: local actual page rendering, editable project manifest,
 Next vertical slice (not approved for release): owner-only workspace with verified identity and private creator files; native preview/editor and safe import; Comimi binding; Hana continuity + one independently reviewed reference-conditioned shot; safe checkout/fulfillment adapter. Preserve existing deployment. Provider credentials server-side and scope-bound, no guest-run paid jobs, no user-controlled price or unchecked release, no live order before separately authorized. Business proof is one unrelated paying creator and delivered original project file/receipt, not the existence of Stripe.
 
 Rollback: keep main unchanged; drop this candidate branch or revert exact commit if later approved. Local projects and exports remain in creator-controlled workspace. Keep release HOLD until independent review, security hardening, browser proof, source/rights review and an owner-approved production rollout.
+
+## Addendum — Hana video migration
+
+The existing OpenMontage MCP gains read-only W8 route inspection, exact Vibe draft plan validation, and an actual bounded local FFmpeg motion-comic tool; old unverified render requests now return HOLD. See [Hana video production](../../hanna-backend/skills/hana-video-production/SKILL.md). All creative assets stay outside this public source repo. No new provider, accounts, training, payments or hosted execution. The real character-motion lane still requires approved runtime and comparative proof.

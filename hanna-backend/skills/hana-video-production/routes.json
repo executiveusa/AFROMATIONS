@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "upstream": "executiveusa/vibe-engineering",
+  "main": "c4c1b4fe0d048ceef4e7e24e54e24c3cb80d73c4",
+  "anime_candidate": "2db0c612c8bc6686bd1999e3999f034dc3b56944",
+  "anime_candidate_status": "draft-reference-not-release",
+  "routes": {
+    "anime-short": {"stage_order":["board","look","motion","finish","proof"],"paths":[["anime_candidate","skills/video/cinematic-video-studio/recipes/anime-studio/SKILL.md"],["anime_candidate","skills/video/cinematic-video-studio/recipes/anime-studio/CONTEXT.md"]]},
+    "motion-comic": {"stage_order":["board","look","motion","finish","proof"],"paths":[["main","skills/video/animation-studio/PLANNING.md"],["main","skills/video/graybox-animatic/SKILL.md"],["main","skills/video/cinematic-video-studio/recipes/ffmpeg-finishing/CONTEXT.md"]]},
+    "storyboard": {"stage_order":["board","look","proof"],"paths":[["main","skills/video/animation-studio/PLANNING.md"],["main","skills/video/graybox-animatic/SKILL.md"]]},
+    "world": {"stage_order":["board","look","motion","finish","proof"],"paths":[["main","skills/video/blue-hour-world/SKILL.md"],["main","skills/video/bob/SKILL.md"]]},
+    "finishing": {"stage_order":["finish","proof"],"paths":[["main","skills/video/cinematic-video-studio/recipes/ffmpeg-finishing/CONTEXT.md"],["main","skills/video/cinematic-video-studio/SKILL.md"]]},
+    "shorts": {"stage_order":["board","finish","proof"],"paths":[["main","skills/video/peakcut/PROVENANCE.md"],["main","skills/video/riverside/SKILL.md"],["main","skills/video/faceless-channel/SKILL.md"]]},
+    "motion-graphics": {"stage_order":["board","look","motion","finish","proof"],"paths":[["main","skills/video/cinematic-video-studio/SKILL.md"],["main","skills/video/graybox-animatic/SKILL.md"]]}
+  },
+  "gate": "HOLD",
+  "spend_default_usd": 0,
+  "render_default": "local-private-only",
+  "provenance": "check-plan.mjs, example-plan.json and sources.json transferred unchanged from the exact Vibe Anime Studio draft under MIT; no third-party tool code or weights copied."
+}

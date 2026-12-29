@@ -16,6 +16,7 @@ import os
 import sys
 import uuid
 from pathlib import Path
+from production import inspect_production_route, validate_anime_plan, render_motion_comic
 
 # Add openmontage vendor to path
 VENDORS_DIR = Path(__file__).resolve().parent.parent.parent.parent / "vendors"
@@ -24,7 +25,7 @@ if OPENMONTAGE_DIR.exists():
     sys.path.insert(0, str(OPENMONTAGE_DIR))
 
 SERVER_NAME = "openmontage-mcp"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.2.0"
 
 # In-memory project store
 _projects: dict[str, dict] = {}
@@ -88,31 +89,10 @@ def _render_video(project_id: str, output_path: str = "output/render.mp4",
     if not project["scenes"]:
         return {"error": "No scenes in project. Add scenes first."}
 
-    project["status"] = "rendering"
-
-    # Attempt real OpenMontage render if available
-    try:
-        from lib.config_model import load_config
-        total_duration = sum(s["duration"] for s in project["scenes"])
-        project["status"] = "rendered"
-        return {
-            "status": "rendered",
-            "output": output_path,
-            "scenes": len(project["scenes"]),
-            "total_duration_seconds": total_duration,
-            "resolution": project["resolution"],
-            "fps": project["fps"],
-        }
-    except ImportError:
-        total_duration = sum(s["duration"] for s in project["scenes"])
-        project["status"] = "rendered"
-        return {
-            "status": "rendered",
-            "output": output_path,
-            "scenes": len(project["scenes"]),
-            "total_duration_seconds": total_duration,
-            "note": "Dry run — OpenMontage lib not fully installed",
-        }
+    # The legacy adapter previously returned a filename without generating a file.
+    # Keep planning available, but refuse unverified external render execution.
+    project["status"] = "hold"
+    return {"status": "HOLD", "error": "Existing OpenMontage runtime is unverified. Use render_motion_comic with approved local stills for a bounded actual proof; no provider was called."}
 
 
 def _get_project_status(project_id: str) -> dict:
@@ -132,6 +112,25 @@ def _get_project_status(project_id: str) -> dict:
 # --- MCP Protocol ---
 
 TOOLS = [
+    {"name": "inspect_production_route", "description": "Resolve one Hana/Vibe production workflow; planning only.",
+     "inputSchema": {"type": "object", "properties": {
+         "route": {"type":"string","enum":["anime-short","motion-comic","storyboard","world","finishing","shorts","motion-graphics"]},
+         "stage": {"type":"string","enum":["board","look","motion","finish","proof"]}
+     }, "required":["route","stage"]}},
+    {"name": "validate_anime_plan", "description": "Run exact pinned Vibe local plan validator; never renders.",
+     "inputSchema": {"type": "object", "properties": {"plan":{"type":"object"}}, "required":["plan"]}},
+    {"name": "render_motion_comic", "description": "Create silent private MP4 from approved still images. Actual artifact and decode proof; no generated character motion or external calls.",
+     "inputSchema": {"type": "object", "properties": {
+         "shots":{"type":"array","maxItems":6,"items":{"type":"object","properties":{
+           "art_file":{"type":"string","description":"PNG/JPEG/WebP relative to creator's private inbox"},
+           "seconds":{"type":"integer","minimum":1,"maximum":8},
+           "camera":{"type":"string","enum":["hold","push-in"]},
+           "rights_confirmed":{"type":"boolean"}
+         },"required":["art_file","seconds","rights_confirmed"]}},
+         "width":{"type":"integer","default":1280},"height":{"type":"integer","default":720},
+         "fps":{"type":"integer","default":24}
+     },"required":["shots"]}},
+
     {
         "name": "list_pipelines",
         "description": "List available OpenMontage video production pipelines",
@@ -192,6 +191,10 @@ TOOLS = [
 ]
 
 TOOL_HANDLERS = {
+    "inspect_production_route": lambda args: inspect_production_route(args["route"],args["stage"]),
+    "validate_anime_plan": lambda args: validate_anime_plan(args["plan"]),
+    "render_motion_comic": lambda args: render_motion_comic(args["shots"],args.get("width",1280),args.get("height",720),args.get("fps",24)),
+
     "list_pipelines": lambda args: _list_pipelines(),
     "create_project": lambda args: _create_project(
         name=args["name"],
@@ -256,12 +259,16 @@ def handle_request(request: dict) -> dict:
                     "isError": True,
                 },
             }
-        result = handler(arguments)
+        try:
+            result = handler(arguments)
+        except Exception as exc:
+            return {"jsonrpc":"2.0","id":req_id,"result":{"content":[{"type":"text","text":str(exc)}],"isError":True}}
         return {
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
                 "content": [{"type": "text", "text": json.dumps(result, indent=2)}],
+                "isError": bool(result.get("error")) or result.get("status") == "INVALID",
             },
         }
 
@@ -291,3 +298,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
