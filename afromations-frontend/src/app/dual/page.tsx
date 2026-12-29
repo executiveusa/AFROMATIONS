@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 
@@ -29,9 +28,6 @@ export default function DualPage() {
             <p className="mt-7 max-w-2xl text-base leading-8 text-(--af-grey-light) sm:text-lg">
               Our original anime series. Seattle, 2056, where it never stops raining.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/manga" className="af-btn-primary inline-flex min-h-12 items-center justify-center rounded-full px-7 text-sm font-semibold">Read the manga</Link>
-            </div>
           </div>
         </div>
       </section>

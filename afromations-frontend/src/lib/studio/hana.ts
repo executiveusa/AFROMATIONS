@@ -43,6 +43,8 @@ export function chatBody(model: string, kind: Kind, history: Turn[]) {
   return { model, max_tokens: 16000, reasoning: { effort: 'low' }, messages: [{ role: 'system', content: system }, ...history.slice(-12)] }
 }
 
+export class KeyRejected extends Error {}
+
 export function friendlyError(status: number, message = '') {
   if (status === 401) return 'That key was not accepted. Check it, or connect again.'
   if (status === 402) return 'Your key has no credit left for this model. Add credit, raise its limit, or pick a free model.'
@@ -57,6 +59,7 @@ async function post(path: string, key: string, body: unknown) {
     body: JSON.stringify(body),
   })
   const data = await response.json().catch(() => null)
+  if (response.status === 401) throw new KeyRejected(friendlyError(401))
   if (!response.ok || !data || data.error) throw new Error(friendlyError(response.ok ? 500 : response.status, data?.error?.message))
   return data
 }

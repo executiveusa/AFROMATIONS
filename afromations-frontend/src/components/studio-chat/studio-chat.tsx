@@ -3,11 +3,12 @@
 import { Reply } from './reply'
 import { useEffect, useRef, useState } from 'react'
 import {
-  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, askHana, drawImage, imagePrompt, wantsImage,
+  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, KeyRejected, askHana, drawImage, imagePrompt, wantsImage,
   type Kind, type Turn,
 } from '@/lib/studio/hana'
 import { blenderScript, parseLook } from '@/lib/studio/blender'
 import { makeAnimatic } from '@/lib/studio/animatic'
+import { clearChat, loadChat, saveChat } from '@/lib/studio/history'
 import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/studio/connect'
 
 type Message = Turn & { id: number; image?: string; error?: boolean }
@@ -51,6 +52,30 @@ export function StudioChat() {
 
   const add = (message: Omit<Message, 'id'>) => setMessages((all) => [...all, { ...message, id: nextId.current++ }])
 
+  const [restored, setRestored] = useState(false)
+
+  useEffect(() => {
+    loadChat<Message>()
+      .then((saved) => {
+        if (!saved.length) return
+        nextId.current = Math.max(...saved.map((m) => m.id)) + 1
+        setMessages((now) => (now.length ? now : saved))
+      })
+      .catch(() => {})
+      .finally(() => setRestored(true))
+  }, [])
+
+  useEffect(() => {
+    if (restored && messages.length) saveChat(messages).catch(() => setNotice('This browser could not save the chat. Download anything you want to keep.'))
+  }, [messages, restored])
+
+  const newChat = () => {
+    if (!window.confirm('Start a new chat? This removes the saved chat and pictures from this device.')) return
+    clearChat().catch(() => {})
+    setMessages([])
+    setVideo(null)
+  }
+
   const [video, setVideo] = useState<{ url: string; type: string } | null>(null)
   const pictures = messages.flatMap((m) => (m.image ? [m.image] : []))
 
@@ -88,6 +113,12 @@ export function StudioChat() {
         add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image })
       }
     } catch (e) {
+      if (e instanceof KeyRejected) {
+        forgetKey()
+        setKey('')
+        setSetup(true)
+        setDraft(request)
+      }
       add({ role: 'assistant', content: (e as Error).message, error: true })
     } finally {
       setBusy('')
@@ -113,8 +144,9 @@ export function StudioChat() {
       </header>
 
       {setup && (
-        <section aria-label="Connect your AI" className="border-b border-white/10 bg-white/[.03] px-4 py-5">
+        <section aria-label="Connect your AI" className="fixed inset-x-0 bottom-0 z-30 max-h-[85svh] overflow-y-auto rounded-t-3xl border-t border-white/20 bg-(--af-grey) px-4 pb-6 pt-3 shadow-2xl">
           <div className="mx-auto max-w-2xl space-y-4">
+            <button type="button" onClick={() => setSetup(false)} className="ml-auto block min-h-11 px-2 text-sm underline underline-offset-4">Close</button>
             <p className="text-base">Hana uses your own AI account, so you pay your provider and nobody else. Set a spending limit on the key.</p>
             <button type="button" onClick={() => startConnect()} className="af-btn-primary min-h-12 w-full rounded-full text-base font-semibold">
               Connect with OpenRouter
@@ -181,6 +213,9 @@ export function StudioChat() {
               )
             })}
           </div>
+        )}
+        {messages.length > 0 && !busy && (
+          <button type="button" onClick={newChat} className="mb-2 min-h-11 text-sm underline underline-offset-4">New chat</button>
         )}
         {pictures.length > 0 && (
           <div className="pb-4">

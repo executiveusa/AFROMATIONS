@@ -3,22 +3,10 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Services — AFROMATIONS',
-  description: 'Artist infrastructure services from AFROMATIONS. Private AI agent installs, character asset packs, landing pages, and more.',
+  description: 'Artist infrastructure services from AFROMATIONS. Character asset packs, landing pages, and more.',
 }
 
 const SERVICES = [
-  {
-    name: 'Hana Agent Install',
-    status: 'Invite-only',
-    desc: 'A private AI studio agent installed for your creative business. Manages research, content, publishing, and provenance.',
-    badge: 'bg-yellow-500/20 text-yellow-300',
-  },
-  {
-    name: '24-Hour Character Demo',
-    status: 'Request available',
-    desc: 'Hana evaluates one original character and delivers a sample content pack with provenance trail in 24 hours.',
-    badge: 'bg-emerald-500/20 text-emerald-300',
-  },
   {
     name: 'Artist Landing Page',
     status: 'Partner artists',
@@ -58,7 +46,7 @@ export default function ServicesPage() {
         <div className="mb-2 text-[10px] tracking-[0.4em] text-(--af-red) uppercase">21+ · Invite-only</div>
         <h1 className="text-4xl font-bold mb-4" style={{ fontFamily: 'Sora, sans-serif' }}>Services</h1>
         <p className="text-lg text-(--af-grey-light) max-w-2xl mb-12 leading-relaxed">
-          Artist infrastructure services for serious 21+ creators. Built around Hana — your private AI studio agent.
+          Artist infrastructure services for serious 21+ creators.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-16">

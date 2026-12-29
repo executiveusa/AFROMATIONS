@@ -7,7 +7,7 @@ import Link from 'next/link'
 const PILLARS = [
   {
     title: 'Artist Infrastructure',
-    description: 'Hana manages research, content, publishing, and provenance for independent creators — so artists spend time creating, not administering.',
+    description: 'Tools for independent creators, so artists spend their time creating, not administering.',
   },
   {
     title: 'Owned IP',
@@ -34,7 +34,7 @@ const PILLARS = [
 const MODEL_CARDS = [
   {
     title: 'Artist Partner Program',
-    description: 'Artists pay for infrastructure — Hana installs, provenance vaults, drop support, and landing pages — because infrastructure that generates income is worth paying for.',
+    description: 'Artists pay for infrastructure — provenance vaults, drop support, and landing pages — because infrastructure that generates income is worth paying for.',
   },
   {
     title: 'Drop & Auction Fees',
@@ -90,7 +90,7 @@ export default function SocialPurposePage() {
               AFROMATIONS is an artist infrastructure company. We build the back-office that independent creators — anime artists, character designers, illustrators — have never had access to before.
             </p>
             <p>
-              Hana is our primary PI agent. She manages research, content, publishing, provenance records, and creative operations for partner artists. She doesn&apos;t own your IP. You do.
+              Hana is our open source anime agent. Creators use her with their own AI account to make characters, manga and 3D characters. She doesn&apos;t own your IP. You do.
             </p>
             <p>
               We are for-profit because sustainability requires revenue. We are social-purpose because our commitment to underrepresented creators is written into how we operate — not added as an afterthought.

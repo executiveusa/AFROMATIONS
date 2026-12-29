@@ -11,7 +11,7 @@ const UPCOMING_DROPS = [
   {
     title: 'Dual Demo Drop',
     type: 'Character drop',
-    desc: 'The first public drop featuring Dual, the AFROMATIONS in-house demo character. Built by Hana, in public.',
+    desc: 'The first public drop featuring Dual, the AFROMATIONS in-house demo character.',
     status: 'Coming soon',
     badge: 'bg-yellow-500/20 text-yellow-300',
   },
@@ -74,7 +74,7 @@ export default function DropsPage() {
           <div className="space-y-4">
             {[
               { step: '01', title: 'Provenance first', desc: 'Every drop starts with a Provenance Vault record — file hashes, authorship notes, AI tools used.' },
-              { step: '02', title: 'Drop page prepared', desc: 'Hana builds the drop page with character info, creator notes, and licensing terms.' },
+              { step: '02', title: 'Drop page prepared', desc: 'We build the drop page with character info, creator notes, and licensing terms.' },
               { step: '03', title: 'Invite-only access', desc: 'Partner artists and vetted collectors get early access. No open marketplace yet.' },
               { step: '04', title: 'Human approval at every step', desc: 'No drops go live without the artist and the AFROMATIONS team signing off.' },
             ].map((step) => (

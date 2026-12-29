@@ -20,7 +20,6 @@ const INTERESTS = [
   'Human finish and production work',
   'Artist promotion and booking referrals',
   'Provenance / certificate records',
-  'Hana Character Launch Agent',
   'Drops and campaign launches',
 ]
 
@@ -91,6 +90,10 @@ export function ApplicationForm() {
 
     if (!form.name.trim() || !form.email.trim()) {
       setErrorMsg('Name and email are required.')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setErrorMsg('Check your email address. It should look like name@site.com.')
       return
     }
     if (form.path !== 'project' && !form.age21Confirmed) {
@@ -196,7 +199,7 @@ export function ApplicationForm() {
             aria-pressed={form.path === 'hana'}
           >
             <span className="block text-sm font-semibold">Hana for your own work</span>
-            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Not available yet. Ask and we will tell you when it is.</span>
+            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Hana is on the home page and runs on your own AI account. Ask us here if you want help.</span>
           </button>
         </div>
       </fieldset>
