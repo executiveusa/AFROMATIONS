@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
       ['/work', '/dual'],
       ['/studio', '/'],
       ['/stories', '/'],
-      ['/store', '/'],
+      ['/store/:path*', '/'],
       ['/artists', '/apply?path=artist'],
     ].map(([source, destination]) => ({ source, destination, permanent: false }))
   },

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: 'DUAL is the original AFROMATIONS anime series, set in Seattle in 2056.',
 }
 
-const DUAL_COVER = 'https://raw.githubusercontent.com/executiveusa/AFROMATIONS/main/AFROMATIONS/Website/DUO/DUO.png'
+const DUAL_COVER = '/media/dual.jpg'
 
 export default function DualPage() {
   return (

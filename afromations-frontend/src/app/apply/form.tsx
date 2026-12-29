@@ -195,8 +195,8 @@ export function ApplicationForm() {
             }`}
             aria-pressed={form.path === 'hana'}
           >
-            <span className="block text-sm font-semibold">Ask About Hana</span>
-            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">A studio assistant built around your character. In development.</span>
+            <span className="block text-sm font-semibold">Hana for your own work</span>
+            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Not available yet. Ask and we will tell you when it is.</span>
           </button>
         </div>
       </fieldset>
@@ -411,7 +411,7 @@ export function ApplicationForm() {
             ? 'Submit Artist Application'
             : form.path === 'project'
               ? 'Send Project Request'
-              : 'Ask About Hana'}
+              : 'Send question'}
       </button>
 
       <p className="text-center text-[10px] leading-relaxed text-(--af-grey-light)">

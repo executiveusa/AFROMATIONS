@@ -31,7 +31,7 @@ export function Navbar() {
       <nav
         className={cn(
           'fixed inset-x-0 top-0 z-50 border-b border-white/5 transition-colors duration-200',
-          scrolled || open ? 'bg-(--af-black)/95 backdrop-blur-md' : 'bg-transparent'
+          scrolled || open ? 'bg-(--af-black)/95 backdrop-blur-md' : 'bg-(--af-black)'
         )}
         aria-label="Primary navigation"
       >
@@ -42,7 +42,7 @@ export function Navbar() {
 
           <div className="hidden items-center gap-5 lg:flex">
             {LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="text-xs font-medium text-(--af-grey-light) transition-colors hover:text-(--af-cream)">
+              <a key={link.href} href={link.href} className="text-sm font-medium text-(--af-cream) transition-opacity hover:opacity-75">
                 {link.label}
               </a>
             ))}

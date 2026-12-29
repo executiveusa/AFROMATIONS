@@ -4,7 +4,7 @@ import { HanaChat } from '@/components/hana-chat'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 
-const DUAL_COVER = 'https://raw.githubusercontent.com/executiveusa/AFROMATIONS/main/AFROMATIONS/Website/DUO/DUO.png'
+const DUAL_COVER = '/media/dual.jpg'
 const heading = 'text-3xl font-bold tracking-[-0.03em] text-(--af-cream) sm:text-4xl'
 const sora = { fontFamily: 'Sora, sans-serif' }
 
