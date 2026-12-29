@@ -233,7 +233,7 @@ export function ApplicationForm() {
           value={form.cityAndShop}
           onChange={(event) => setForm((current) => ({ ...current, cityAndShop: event.target.value }))}
           className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-          placeholder="Seattle — Example Tattoo Studio"
+          placeholder="City, studio or shop"
         />
       </label>
 
