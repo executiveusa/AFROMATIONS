@@ -1,5 +1,7 @@
 // Hana's instructions, starter prompts and the calls she makes with the creator's own key.
 // Everything here runs in the creator's browser. The key is never sent to our server.
+import { LOOK_TASK } from './blender.ts'
+
 export const API = 'https://openrouter.ai/api/v1'
 export const DEFAULT_TEXT_MODEL = 'google/gemini-3.8-flash'
 export const DEFAULT_IMAGE_MODEL = 'google/gemini-nano-banana-2.1'
@@ -21,7 +23,7 @@ const TASKS: Record<Kind, string> = {
   chat: '',
   character: 'Write a short character sheet: name, one line pitch, look, outfit, palette, personality, three expressions.',
   manga: 'Write page one as 4 to 6 numbered panels (right to left reading). For each: shot, action, dialogue.',
-  model3d: 'Reply with one short sentence, then a single python code block of at most 150 lines for Blender 4 or newer using only bpy and math. It must clear the scene, build the stylized character from primitives with named objects and simple materials, add a camera and a light. No file access, no network, no imports other than bpy, math and mathutils.',
+  model3d: LOOK_TASK,
   short: 'Write a 30 second shot list: shot number, seconds, framing, action, camera move, sound. Then the three character or background pictures to make first.',
 }
 
@@ -71,9 +73,4 @@ export async function drawImage(key: string, model: string, prompt: string): Pro
   const image = data.data?.[0]
   if (!image?.b64_json) throw new Error(friendlyError(500, 'no picture came back'))
   return `data:${image.media_type ?? 'image/png'};base64,${image.b64_json}`
-}
-
-export function codeBlock(text: string) {
-  const match = text.match(/```(?:python|py)?\n([\s\S]*?)```/)
-  return match ? match[1] : null
 }

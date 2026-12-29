@@ -3,9 +3,10 @@
 import { Reply } from './reply'
 import { useEffect, useRef, useState } from 'react'
 import {
-  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, askHana, codeBlock, drawImage, imagePrompt, wantsImage,
+  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, askHana, drawImage, imagePrompt, wantsImage,
   type Kind, type Turn,
 } from '@/lib/studio/hana'
+import { blenderScript, parseLook } from '@/lib/studio/blender'
 import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/studio/connect'
 
 type Message = Turn & { id: number; image?: string; error?: boolean }
@@ -139,12 +140,20 @@ export function StudioChat() {
         ) : (
           <div className="space-y-4 py-6" role="log" aria-live="polite">
             {messages.map((m) => {
-              const code = m.role === 'assistant' ? codeBlock(m.content) : null
+              const look = m.role === 'assistant' ? parseLook(m.content) : null
               return (
                 <div key={m.id} className={`hana-reveal max-w-[92%] rounded-2xl px-4 py-3 text-base leading-7 ${m.role === 'user' ? 'ml-auto w-fit bg-(--af-red) text-white' : m.error ? 'border border-red-400/40 text-red-200' : 'bg-(--af-grey)'}`}>
-                  {m.role === 'assistant' ? <Reply text={m.content} /> : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
-                  {code && <button type="button" onClick={() => download('hana-character.py', `data:text/x-python;charset=utf-8,${encodeURIComponent(code)}`)} className="mt-3 min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold">Download Blender script</button>}
-                  {code && <p className="mt-2 text-sm text-(--af-grey-light)">In Blender, open the Scripting tab, open this file and press Run. Read it first: it runs on your computer.</p>}
+                  {m.role === 'assistant' ? <Reply text={look ? m.content.replace(/```[\s\S]*?```/, '').trim() : m.content} /> : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
+                  {look && (
+                    <>
+                      <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${look.name} colors`}>
+                        {[look.skin, look.hair_color, look.eyes, look.outfit_color, look.accent].map((c, i) => <li key={i} className="h-8 w-8 rounded-full border border-white/25" style={{ background: c }} />)}
+                      </ul>
+                      <p className="mt-2 text-sm">{look.name}: {look.outfit}, {look.ears} ears{look.hood ? ', hood' : ''}{look.tail ? ', tail' : ''}{look.prop === 'none' ? '' : `, ${look.prop.replace('_', ' ')}`}</p>
+                      <button type="button" onClick={() => download('hana-character.py', `data:text/x-python;charset=utf-8,${encodeURIComponent(blenderScript(look))}`)} className="mt-3 min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold">Download Blender script</button>
+                      <p className="mt-2 text-sm text-(--af-grey-light)">In Blender, open the Scripting tab, open this file and press Run. It replaces what is in the scene, so start with a new file.</p>
+                    </>
+                  )}
                   {m.image && (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}

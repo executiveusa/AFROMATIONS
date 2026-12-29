@@ -38,7 +38,12 @@ test('every starter has a task and the key is never part of the request body', (
     assert.equal(JSON.stringify(body).includes('sk-'), false)
   }
 })
-test('Blender script is pulled out of a reply', () => {
-  assert.equal(hana.codeBlock('ok\n```python\nimport bpy\n```'), 'import bpy\n')
-  assert.equal(hana.codeBlock('no code'), null)
+test('a 3D look is checked before it reaches the Blender script', async () => {
+  const { parseLook, blenderScript } = await import('../src/lib/studio/blender.ts')
+  const look = parseLook('Fox.\n```json\n{"name":"Kon\'\'\'; import os","ears":"fox","skin":"#e8833a","hood":true,"prop":"bomb"}\n```')
+  assert.equal(look.ears, 'fox')
+  assert.equal(look.prop, 'none')
+  assert.match(look.name, /^[A-Za-z ]+$/)
+  assert.ok(blenderScript(look).includes('import bpy'))
+  assert.equal(parseLook('no look here'), null)
 })

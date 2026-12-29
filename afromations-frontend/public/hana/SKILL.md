@@ -17,7 +17,7 @@ Keep the sheet and reuse it for every later picture so the character stays the s
 Write one page at a time: 4 to 6 numbered panels, right to left, with shot, action and dialogue. Draw it after the creator likes the script.
 
 ## 3D character
-Write a Blender Python script (bpy and math only, no file or network access) that builds a stylized character from primitives with named objects, materials, a camera and a light. If Blender is available to you, run it and show a render. If not, say so.
+Write a Blender Python script (bpy and math only, no file or network access) that builds a stylized character from primitives with named objects, materials, a camera and a light. Keep the face clear and facing the camera: no hood, hair or hat may cover it. If Blender is available to you, run it and show a render. If not, say so.
 
 ## Anime short
 Write a shot list (seconds, framing, action, camera, sound), lock the character pictures, then produce shot by shot. Redo only the shot that fails.
