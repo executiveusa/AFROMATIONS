@@ -46,13 +46,13 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
-            <a href="/#hana" className="af-btn-primary rounded-full px-5 py-2 text-xs font-semibold">
+            <a href="/" className="af-btn-primary rounded-full px-5 py-2 text-xs font-semibold">
               Talk to Hana
             </a>
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
-          <a href="/#hana" onClick={() => setOpen(false)} className="af-btn-primary flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">
+          <a href="/" onClick={() => setOpen(false)} className="af-btn-primary flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">
             Talk to Hana
           </a>
           <button
@@ -96,7 +96,7 @@ export function Navbar() {
           ))}
         </nav>
         <a
-          href="/#hana"
+          href="/"
           onClick={() => setOpen(false)}
           className="af-btn-primary mt-8 flex min-h-12 w-full items-center justify-center rounded-full px-6 text-sm font-semibold"
         >

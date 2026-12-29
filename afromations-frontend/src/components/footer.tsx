@@ -1,5 +1,5 @@
 const footerLinks = [
-  { label: 'Hana', href: '/hana' },
+  { label: 'Hana', href: '/' },
   { label: 'DUAL', href: '/dual' },
   { label: 'Artists', href: '/apply?path=artist' },
   { label: 'Community', href: '/community' },
@@ -28,7 +28,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-white/8 pt-5 text-[11px] text-white/30 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} AFROMATIONS</span>
-          <a href="/#hana" className="transition-colors hover:text-(--af-cream)">Talk to Hana</a>
+          <a href="/" className="transition-colors hover:text-(--af-cream)">Talk to Hana</a>
         </div>
       </div>
     </footer>

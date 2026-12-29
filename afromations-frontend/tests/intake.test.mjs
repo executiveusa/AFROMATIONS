@@ -29,12 +29,16 @@ test('role is stored', () => {
   assert.equal(parseIntake({ ...base, kind: 'volunteer', message: 'x', role: 'sponsor' }).entry.role, 'sponsor')
 })
 
-const { hanaRequest } = await import('../src/lib/hana-request.ts')
+const hana = await import('../src/lib/studio/hana.ts')
 
-test('a finished Hana chat is a valid project request', () => {
-  const answers = { projectType: 'A mural', details: 'A wall on Rainier Ave', timeline: 'No rush', name: 'Test Person', email: 'test@example.com' }
-  const result = parseIntake(hanaRequest(answers, true))
-  assert.equal(result.ok, true)
-  assert.equal(result.entry.projectType, 'A mural')
-  assert.equal(parseIntake(hanaRequest(answers, false)).ok, false)
+test('every starter has a task and the key is never part of the request body', () => {
+  for (const s of hana.STARTERS) {
+    const body = hana.chatBody('m', s.kind, [{ role: 'user', content: s.prompt }])
+    assert.match(body.messages[0].content, /For this request/)
+    assert.equal(JSON.stringify(body).includes('sk-'), false)
+  }
+})
+test('Blender script is pulled out of a reply', () => {
+  assert.equal(hana.codeBlock('ok\n```python\nimport bpy\n```'), 'import bpy\n')
+  assert.equal(hana.codeBlock('no code'), null)
 })

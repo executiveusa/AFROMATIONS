@@ -1,0 +1,180 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import {
+  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, askHana, codeBlock, drawImage, imagePrompt, wantsImage,
+  type Kind, type Turn,
+} from '@/lib/studio/hana'
+import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/studio/connect'
+
+type Message = Turn & { id: number; image?: string; error?: boolean }
+
+const download = (name: string, href: string) => {
+  const a = document.createElement('a')
+  a.href = href
+  a.download = name
+  a.click()
+}
+
+export function StudioChat() {
+  const [messages, setMessages] = useState<Message[]>([])
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState('')
+  const [key, setKey] = useState('')
+  const [typedKey, setTypedKey] = useState('')
+  const [remember, setRemember] = useState(false)
+  const [setup, setSetup] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [textModel, setTextModel] = useState(DEFAULT_TEXT_MODEL)
+  const [imageModel, setImageModel] = useState(DEFAULT_IMAGE_MODEL)
+  const end = useRef<HTMLDivElement>(null)
+  const nextId = useRef(1)
+
+  useEffect(() => {
+    setKey(readKey())
+    finishConnect()
+      .then((connected) => {
+        if (connected) {
+          setKey(readKey())
+          setNotice('Connected. Pick a starter or type what you want to make.')
+        }
+      })
+      .catch((e: Error) => setNotice(e.message))
+  }, [])
+
+  useEffect(() => {
+    if (messages.length) end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [messages, busy])
+
+  const add = (message: Omit<Message, 'id'>) => setMessages((all) => [...all, { ...message, id: nextId.current++ }])
+
+  const send = async (text: string, kind: Kind = 'chat') => {
+    const request = text.trim()
+    if (!request || busy) return
+    if (!key) {
+      setDraft(request)
+      setSetup(true)
+      return
+    }
+    setDraft('')
+    setNotice('')
+    add({ role: 'user', content: request })
+    const history: Turn[] = [...messages.filter((m) => !m.error).map(({ role, content }) => ({ role, content })), { role: 'user', content: request }]
+    try {
+      setBusy('Hana is writing…')
+      const reply = await askHana(key, textModel, kind, history)
+      add({ role: 'assistant', content: reply })
+      if (wantsImage(kind)) {
+        setBusy('Hana is drawing… this can take a minute.')
+        const image = await drawImage(key, imageModel, imagePrompt(kind, request, reply))
+        add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image })
+      }
+    } catch (e) {
+      add({ role: 'assistant', content: (e as Error).message, error: true })
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const useTypedKey = () => {
+    const value = typedKey.trim()
+    if (!value) return
+    saveKey(value, remember)
+    setKey(value)
+    setTypedKey('')
+    setSetup(false)
+  }
+
+  return (
+    <div className="flex min-h-[100svh] flex-col bg-(--af-black) text-(--af-cream)">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-white/10 bg-(--af-black) px-4 py-2">
+        <p className="text-sm font-extrabold tracking-[0.14em]">HANA <span className="font-normal tracking-normal text-(--af-grey-light)">by AFROMATIONS</span></p>
+        <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 rounded-full border border-white/20 px-4 text-sm font-semibold">
+          {key ? 'Your AI: connected' : 'Connect your AI'}
+        </button>
+      </header>
+
+      {setup && (
+        <section aria-label="Connect your AI" className="border-b border-white/10 bg-white/[.03] px-4 py-5">
+          <div className="mx-auto max-w-2xl space-y-4">
+            <p className="text-base">Hana uses your own AI account, so you pay your provider and nobody else. Set a spending limit on the key.</p>
+            <button type="button" onClick={() => startConnect()} className="af-btn-primary min-h-12 w-full rounded-full text-base font-semibold">
+              Connect with OpenRouter
+            </button>
+            <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); useTypedKey() }}>
+              <input type="password" autoComplete="off" value={typedKey} onChange={(e) => setTypedKey(e.target.value)} aria-label="OpenRouter key" placeholder="Or paste an OpenRouter key"
+                className="min-h-12 min-w-0 flex-1 rounded-full border border-white/20 bg-white/5 px-5 text-base focus:border-white/60 focus:outline-none" />
+              <button type="submit" className="min-h-12 rounded-full border border-white/25 px-5 text-base font-semibold">Use</button>
+            </form>
+            <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-5 w-5 accent-(--af-red)" /> Remember a pasted key on this device</label>
+            <p className="text-sm text-(--af-grey-light)">Your key stays in this browser and goes only to OpenRouter. We never receive it.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-2">Choose models</summary>
+              <label className="mt-2 block">Writing model<input value={textModel} onChange={(e) => setTextModel(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-white/20 bg-white/5 px-3 text-base" /></label>
+              <label className="mt-3 block">Picture model<input value={imageModel} onChange={(e) => setImageModel(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-white/20 bg-white/5 px-3 text-base" /></label>
+            </details>
+            {key && <button type="button" onClick={() => { forgetKey(); setKey('') }} className="min-h-11 text-sm underline underline-offset-4">Disconnect and forget my key</button>}
+          </div>
+        </section>
+      )}
+
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4">
+        {messages.length === 0 ? (
+          <div className="py-10 sm:py-16">
+            <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-(--af-grey-mid) text-4xl">花</span>
+            <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.03em]" style={{ fontFamily: 'Sora, sans-serif' }}>What do you want to make?</h1>
+            <p className="mt-2 text-base text-(--af-grey-light)">I&apos;m Hana, an open source anime agent.</p>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {STARTERS.map((s) => (
+                <li key={s.kind}>
+                  <button type="button" onClick={() => send(s.prompt, s.kind)} className="min-h-24 w-full rounded-2xl border border-white/15 p-4 text-left hover:border-white/50">
+                    <span className="block text-base font-semibold">{s.title}</span>
+                    <span className="mt-1 block text-sm text-(--af-grey-light)">{s.needs}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="space-y-4 py-6" role="log" aria-live="polite">
+            {messages.map((m) => {
+              const code = m.role === 'assistant' ? codeBlock(m.content) : null
+              return (
+                <div key={m.id} className={`hana-reveal max-w-[92%] rounded-2xl px-4 py-3 text-base leading-7 ${m.role === 'user' ? 'ml-auto w-fit bg-(--af-red) text-white' : m.error ? 'border border-red-400/40 text-red-200' : 'bg-(--af-grey)'}`}>
+                  <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                  {code && <button type="button" onClick={() => download('hana-character.py', `data:text/x-python;charset=utf-8,${encodeURIComponent(code)}`)} className="mt-3 min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold">Download Blender script</button>}
+                  {code && <p className="mt-2 text-sm text-(--af-grey-light)">In Blender, open the Scripting tab, open this file and press Run. Read it first: it runs on your computer.</p>}
+                  {m.image && (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.image} alt={m.content} className="mt-3 w-full rounded-xl" />
+                      <button type="button" onClick={() => download('hana.png', m.image!)} className="mt-3 min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold">Download picture</button>
+                    </>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+        {busy && <p className="pb-4 text-sm text-(--af-grey-light)" role="status">{busy}</p>}
+        {notice && <p className="pb-4 text-sm" role="status">{notice}</p>}
+        <div ref={end} />
+      </main>
+
+      <footer className="sticky bottom-0 bg-(--af-black) px-4 pb-3 pt-2">
+        <form className="mx-auto flex max-w-2xl items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} aria-label="Message Hana" placeholder="Tell Hana what to make"
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(draft) } }}
+            className="min-h-12 max-h-40 min-w-0 flex-1 resize-none rounded-3xl border border-white/20 bg-white/5 px-5 py-3 text-base focus:border-white/60 focus:outline-none" />
+          <button type="submit" disabled={!!busy} className="af-btn-primary min-h-12 rounded-full px-6 text-base font-semibold disabled:opacity-50">Send</button>
+        </form>
+        <nav aria-label="More" className="mx-auto mt-2 flex max-w-2xl flex-wrap gap-x-4 text-sm text-(--af-grey-light)">
+          <a className="py-2" href="/dual">DUAL</a>
+          <a className="py-2" href="/apply?path=project">Hire the studio</a>
+          <a className="py-2" href="/apply?path=artist">Join as an artist</a>
+          <a className="py-2" href="/hana/SKILL.md" download>Use Hana in your agent</a>
+        </nav>
+      </footer>
+    </div>
+  )
+}

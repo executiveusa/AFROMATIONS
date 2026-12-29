@@ -1,0 +1,79 @@
+// Hana's instructions, starter prompts and the calls she makes with the creator's own key.
+// Everything here runs in the creator's browser. The key is never sent to our server.
+export const API = 'https://openrouter.ai/api/v1'
+export const DEFAULT_TEXT_MODEL = 'google/gemini-3.8-flash'
+export const DEFAULT_IMAGE_MODEL = 'google/gemini-nano-banana-2.1'
+
+export type Kind = 'chat' | 'character' | 'manga' | 'model3d' | 'short'
+
+export const STARTERS: { kind: Kind; title: string; prompt: string; needs: string }[] = [
+  { kind: 'character', title: 'Create a character', needs: 'Picture and character sheet', prompt: 'Create an animated character: a young courier from a rainy future Seattle who can hear machines.' },
+  { kind: 'manga', title: 'Create a manga', needs: 'Script and a first page', prompt: 'Create a manga: page one of a story about a girl who finds a talking paintbrush.' },
+  { kind: 'model3d', title: 'Create a 3D character', needs: 'A Blender script you run', prompt: 'Create a 3D character: a chibi fox mage with a big hood and a lantern staff.' },
+  { kind: 'short', title: 'Create an anime short', needs: 'Shot list for a 30 second short', prompt: 'Create an anime short: a boxer walks to the ring while the city watches on screens.' },
+]
+
+export const SYSTEM = `You are Hana, the open source anime agent from AFROMATIONS. You help creators make their own original characters, manga, 3D characters and anime shorts.
+Be warm, brief and concrete. The creator owns what they make. Do not copy existing franchises or living artists' styles; steer to something original.
+Never claim you made a file, render or video that is not actually in this chat. You cannot run Blender or render video yourself yet.`
+
+const TASKS: Record<Kind, string> = {
+  chat: '',
+  character: 'Write a short character sheet: name, one line pitch, look, outfit, palette, personality, three expressions.',
+  manga: 'Write page one as 4 to 6 numbered panels (right to left reading). For each: shot, action, dialogue.',
+  model3d: 'Reply with one short sentence, then a single python code block for Blender 4 or newer using only bpy and math. It must clear the scene, build the stylized character from primitives with named objects and simple materials, add a camera and a light. No file access, no network, no imports other than bpy, math and mathutils.',
+  short: 'Write a 30 second shot list: shot number, seconds, framing, action, camera move, sound. Then the three character or background pictures to make first.',
+}
+
+export const wantsImage = (kind: Kind) => kind === 'character' || kind === 'manga'
+
+export function imagePrompt(kind: Kind, request: string, script: string) {
+  const what = kind === 'manga'
+    ? 'One black and white manga page with 4 to 6 panels, right to left reading, clean ink lines, screentones, no watermark.'
+    : 'An original anime character, full body, clean line art with cel shading, plain background, no text, no watermark.'
+  return `${what}\nRequest: ${request}\nNotes:\n${script.slice(0, 3000)}`
+}
+
+export type Turn = { role: 'user' | 'assistant'; content: string }
+
+export function chatBody(model: string, kind: Kind, history: Turn[]) {
+  const system = TASKS[kind] ? `${SYSTEM}\n\nFor this request: ${TASKS[kind]}` : SYSTEM
+  return { model, max_tokens: 3000, messages: [{ role: 'system', content: system }, ...history.slice(-12)] }
+}
+
+export function friendlyError(status: number, message = '') {
+  if (status === 401) return 'That key was not accepted. Check it, or connect again.'
+  if (status === 402) return 'Your key has no credit left for this model. Add credit, raise its limit, or pick a free model.'
+  if (status === 429) return 'The model is busy or rate limited. Wait a moment and try again.'
+  return `The model could not answer${message ? `: ${message.slice(0, 160)}` : '.'}`
+}
+
+async function post(path: string, key: string, body: unknown) {
+  const response = await fetch(`${API}${path}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'Hana by AFROMATIONS' },
+    body: JSON.stringify(body),
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok || !data || data.error) throw new Error(friendlyError(response.ok ? 500 : response.status, data?.error?.message))
+  return data
+}
+
+export async function askHana(key: string, model: string, kind: Kind, history: Turn[]): Promise<string> {
+  const data = await post('/chat/completions', key, chatBody(model, kind, history))
+  const text = data.choices?.[0]?.message?.content
+  if (!text) throw new Error(friendlyError(500, 'empty reply'))
+  return text
+}
+
+export async function drawImage(key: string, model: string, prompt: string): Promise<string> {
+  const data = await post('/images', key, { model, prompt })
+  const image = data.data?.[0]
+  if (!image?.b64_json) throw new Error(friendlyError(500, 'no picture came back'))
+  return `data:${image.media_type ?? 'image/png'};base64,${image.b64_json}`
+}
+
+export function codeBlock(text: string) {
+  const match = text.match(/```(?:python|py)?\n([\s\S]*?)```/)
+  return match ? match[1] : null
+}

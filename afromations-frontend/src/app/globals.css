@@ -335,3 +335,7 @@ html, body {
 .speed-burst {
   animation: speed-burst 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Replies sharpen into view. */
+@keyframes hana-reveal { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
+.hana-reveal { animation: hana-reveal 600ms var(--ease-cinematic) both; }
