@@ -62,11 +62,11 @@ export const sr: typeof en = {
     'Nedeljni dajdžesti, diskusije o trendovima, spotlight na kreativce. Zajedno gradimo najveću crnu anime zajednicu.',
 
   // Blog Preview
-  'blog.eyebrow': 'U trendu',
-  'blog.title': 'Anime puls',
+  'blog.eyebrow': 'Dnevnik',
+  'blog.title': 'Dnevnik studija',
   'blog.description':
-    'Anime trendovi u realnom vremenu koje prati agent Hana. Članci automatski generisani i kurirani za zajednicu.',
-  'blog.empty': 'Postavite Hanna API da biste videli anime trendove uživo.',
+    'Jednostavni vodiči o umetnosti, vlasništvu i licencama.',
+  'blog.empty': 'Novi tekstovi stižu uskoro.',
 
   // Gallery
   'gallery.eyebrow': 'Naš rad',

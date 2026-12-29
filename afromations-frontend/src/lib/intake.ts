@@ -12,7 +12,7 @@ export const KINDS = [
 
 const FIELDS = [
   'name', 'email', 'phone', 'organization', 'neighborhood', 'projectType', 'budgetRange',
-  'timeline', 'message', 'portfolioUrl', 'instagram', 'cityAndShop', 'hasOriginalCharacters',
+  'timeline', 'message', 'role', 'portfolioUrl', 'instagram', 'cityAndShop', 'hasOriginalCharacters',
 ] as const
 const LISTS = ['artistType', 'interests'] as const
 const MAX = 4000

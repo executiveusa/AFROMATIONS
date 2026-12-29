@@ -42,6 +42,7 @@ interface FormState {
   openToBuildInPublic: boolean
   budgetRange: string
   consent: boolean
+  website: string
 }
 
 const INITIAL: FormState = {
@@ -59,6 +60,7 @@ const INITIAL: FormState = {
   openToBuildInPublic: false,
   budgetRange: '',
   consent: false,
+  website: '',
 }
 
 export function ApplicationForm() {
@@ -151,6 +153,9 @@ export function ApplicationForm() {
 
   return (
     <form onSubmit={submit} className="space-y-8" noValidate>
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} /></label>
+        </div>
       <fieldset>
         <legend className="text-xs font-semibold tracking-wide text-(--af-grey-light)">How do you want to work with us?</legend>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">

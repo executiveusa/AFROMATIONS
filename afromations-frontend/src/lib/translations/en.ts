@@ -80,11 +80,11 @@ export const en: Record<string, string> = {
     'Google Trends monitoring → AI article generation → Auto-publish. Fresh anime content daily, written with authentic voice.',
 
   // Blog Preview
-  'blog.eyebrow': "What's Happening Now",
-  'blog.title': "Anime Pulse: This Week's Trends",
+  'blog.eyebrow': 'Journal',
+  'blog.title': 'Studio Journal',
   'blog.description':
-    "What's being talked about. Why it matters. Why fans care. All analysis by fans who actually watch anime. Updated weekly.",
-  'blog.empty': 'Deploy Hana API to see live anime trends here.',
+    'Plain guides on art, ownership and licensing.',
+  'blog.empty': 'New posts are on the way.',
   'blog.cta.read': 'Read Full Analysis',
   'blog.cta.subscribe': 'Subscribe to Weekly Digest',
 

@@ -62,11 +62,11 @@ export const es: typeof en = {
     'Resúmenes semanales, discusiones de tendencias, destacados de creadores. Construyendo juntos la comunidad anime negra más grande.',
 
   // Blog Preview
-  'blog.eyebrow': 'En tendencia',
-  'blog.title': 'Pulso anime',
+  'blog.eyebrow': 'Diario',
+  'blog.title': 'Diario del estudio',
   'blog.description':
-    'Tendencias anime en tiempo real monitoreadas por la Agente Hanna. Artículos auto-generados y curados para la comunidad.',
-  'blog.empty': 'Despliega la API de Hanna para ver tendencias anime en vivo aquí.',
+    'Guías sencillas sobre arte, propiedad y licencias.',
+  'blog.empty': 'Pronto habrá nuevas publicaciones.',
 
   // Gallery
   'gallery.eyebrow': 'Nuestro trabajo',

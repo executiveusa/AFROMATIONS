@@ -159,10 +159,10 @@ export default function ArtistPartnerProgramPage() {
               <p className="mt-4 text-sm leading-relaxed text-(--af-grey-light)">
                 Give Hana one original character. We install the private studio agent, consistency system, campaign assets, merchandise concepts, animation tests, and provenance workflow.
               </p>
-              <div className="mt-6 text-4xl font-bold">$1,495</div>
-              <div className="text-xs text-(--af-grey-light)">or 3 payments of $550</div>
+              <div className="mt-6 text-4xl font-bold">In development</div>
+              <div className="text-xs text-(--af-grey-light)">not for sale yet</div>
               <Link href="/apply?path=hana" className="af-btn-primary mt-7 inline-flex min-h-12 items-center justify-center rounded-full px-7 text-sm font-semibold">
-                Apply for a Hana Installation
+                Ask About Hana
               </Link>
             </article>
           </div>

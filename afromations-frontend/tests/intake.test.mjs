@@ -25,3 +25,6 @@ test('unknown fields are dropped and long text is cut', () => {
   assert.equal(r.entry.status, undefined)
   assert.equal(r.entry.message.length, 4000)
 })
+test('role is stored', () => {
+  assert.equal(parseIntake({ ...base, kind: 'volunteer', message: 'x', role: 'sponsor' }).entry.role, 'sponsor')
+})
