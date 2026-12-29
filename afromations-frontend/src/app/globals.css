@@ -23,11 +23,8 @@
   --duration-entrance: 600ms;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* Tailwind preflight already resets margin and padding. An unlayered reset here
+   overrode every spacing utility on the site. */
 
 html {
   scroll-behavior: smooth;
