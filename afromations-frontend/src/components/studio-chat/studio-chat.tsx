@@ -13,6 +13,18 @@ import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/
 
 type Message = Turn & { id: number; image?: string; error?: boolean }
 
+// A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
+const PENDING = 'hana.pending'
+const readPending = (): { text: string; kind: Kind } | null => {
+  try {
+    return JSON.parse(sessionStorage.getItem(PENDING) ?? 'null')
+  } catch {
+    return null
+  }
+}
+const holdRequest = (text: string, kind: Kind) => sessionStorage.setItem(PENDING, JSON.stringify({ text, kind }))
+const dropRequest = () => sessionStorage.removeItem(PENDING)
+
 const download = (name: string, href: string) => {
   const a = document.createElement('a')
   a.href = href
@@ -36,11 +48,13 @@ export function StudioChat() {
 
   useEffect(() => {
     setKey(readKey())
+    const held = readPending()
+    if (held) setDraft(held.text)
     finishConnect()
       .then((connected) => {
         if (connected) {
           setKey(readKey())
-          setNotice('Connected. Pick a starter or type what you want to make.')
+          setNotice(held ? 'Connected. Press Send to start.' : 'Connected. Pick a starter or type what you want to make.')
         }
       })
       .catch((e: Error) => setNotice(e.message))
@@ -72,6 +86,7 @@ export function StudioChat() {
   const newChat = () => {
     if (!window.confirm('Start a new chat? This removes the saved chat and pictures from this device.')) return
     clearChat().catch(() => {})
+    dropRequest()
     setMessages([])
     setVideo(null)
   }
@@ -91,14 +106,17 @@ export function StudioChat() {
     }
   }
 
-  const send = async (text: string, kind: Kind = 'chat') => {
+  const send = async (text: string, picked?: Kind) => {
+    const kind = picked ?? readPending()?.kind ?? 'chat'
     const request = text.trim()
     if (!request || busy) return
     if (!key) {
+      holdRequest(request, kind)
       setDraft(request)
       setSetup(true)
       return
     }
+    dropRequest()
     setDraft('')
     setNotice('')
     add({ role: 'user', content: request })
@@ -117,6 +135,7 @@ export function StudioChat() {
         forgetKey()
         setKey('')
         setSetup(true)
+        holdRequest(request, kind)
         setDraft(request)
       }
       add({ role: 'assistant', content: (e as Error).message, error: true })
@@ -237,7 +256,13 @@ export function StudioChat() {
 
       <footer className="sticky bottom-0 bg-(--af-black) px-4 pb-3 pt-2">
         <form className="mx-auto flex max-w-2xl items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} aria-label="Message Hana" placeholder="Tell Hana what to make"
+          <textarea value={draft} onChange={(e) => {
+              const text = e.target.value
+              setDraft(text)
+              const held = readPending()
+              if (!text.trim()) dropRequest()
+              else if (held) holdRequest(text, held.kind)
+            }} rows={1} aria-label="Message Hana" placeholder="Tell Hana what to make"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(draft) } }}
             className="min-h-12 max-h-40 min-w-0 flex-1 resize-none rounded-3xl border border-white/20 bg-white/5 px-5 py-3 text-base focus:border-white/60 focus:outline-none" />
           <button type="submit" disabled={!!busy} className="af-btn-primary min-h-12 rounded-full px-6 text-base font-semibold disabled:opacity-50">Send</button>

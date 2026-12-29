@@ -42,7 +42,7 @@ export default function DropsPage() {
   return (
     <main className="min-h-screen bg-(--af-black) text-(--af-cream)">
       <nav className="border-b border-white/5 px-6 py-4 flex items-center gap-4 text-xs">
-        <Link href="/" className="font-bold tracking-widest text-(--af-red)">AFROMATIONS</Link>
+        <Link href="/" className="inline-flex items-center font-bold tracking-widest text-(--af-red)">AFROMATIONS</Link>
         <span className="text-(--af-grey-light)">/</span>
         <span>Drops</span>
       </nav>

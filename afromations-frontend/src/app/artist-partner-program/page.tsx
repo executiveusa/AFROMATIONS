@@ -136,7 +136,7 @@ export default function ArtistPartnerProgramPage() {
         <div className="mx-auto max-w-7xl">
           <p className="text-[10px] font-semibold tracking-[0.32em] text-(--af-red) uppercase">Two ways to work with AFROMATIONS</p>
           <h2 id="two-paths-title" className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl" style={{ fontFamily: 'Sora, sans-serif' }}>
-            Join as an artist—or hire Hana to build your own character business.
+            Join as an artist, or use Hana on your own.
           </h2>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -154,13 +154,11 @@ export default function ArtistPartnerProgramPage() {
             </article>
 
             <article className="border border-(--af-red)/35 bg-(--af-black) p-7 sm:p-9">
-              <div className="text-[10px] font-semibold tracking-[0.28em] text-(--af-red) uppercase">Done-for-you installation</div>
-              <h3 className="mt-4 text-3xl font-bold" style={{ fontFamily: 'Sora, sans-serif' }}>Hana Character Launch Agent</h3>
+              <div className="text-[10px] font-semibold tracking-[0.28em] text-(--af-red) uppercase">Hana</div>
+              <h3 className="mt-4 text-3xl font-bold" style={{ fontFamily: 'Sora, sans-serif' }}>Hana for your own work</h3>
               <p className="mt-4 text-sm leading-relaxed text-(--af-grey-light)">
-                Give Hana one original character. We install the private studio agent, consistency system, campaign assets, merchandise concepts, animation tests, and provenance workflow.
+                Hana is on the home page and runs on your own AI account. Ask us here if you want help.
               </p>
-              <div className="mt-6 text-4xl font-bold">In development</div>
-              <div className="text-xs text-(--af-grey-light)">not for sale yet</div>
               <Link href="/apply?path=hana" className="af-btn-primary mt-7 inline-flex min-h-12 items-center justify-center rounded-full px-7 text-sm font-semibold">
                 Ask About Hana
               </Link>

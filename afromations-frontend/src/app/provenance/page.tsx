@@ -69,7 +69,7 @@ export default function ProvenancePage() {
               Join the Artist Circle
             </Link>
             <Link href="/apply?path=hana" className="af-btn-secondary inline-flex min-h-12 items-center justify-center rounded-full border px-8 text-sm font-semibold">
-              Add the Vault to a Hana Installation
+              Ask About Hana
             </Link>
           </div>
         </div>
