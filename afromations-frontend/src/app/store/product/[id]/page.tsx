@@ -1,51 +1,17 @@
-import { StoreProductDetail } from '@/components/store-product-detail'
-import { createClient } from '@/lib/supabase/server'
+import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
-
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  const supabase = createClient()
-
-  // Fetch product
-  const { data: product, error: productError } = await supabase
-    .from('products')
-    .select('*')
-    .eq('id', id)
-    .single()
-
-  // Fetch variants
-  const { data: variantsRaw = [] } = await supabase
-    .from('product_variants')
-    .select('*')
-    .eq('product_id', id)
-
-  if (productError || !product) {
-    return (
-      <main className="min-h-screen bg-background pt-20 pb-20 px-4">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-3xl font-bold text-(--af-cream) mb-4">Product Not Found</h1>
-          <p className="text-(--af-grey-light) mb-6">This product doesn&apos;t exist or has been removed.</p>
-          <a href="/store" className="text-(--af-red) hover:underline font-semibold">
-            Back to Store
-          </a>
-        </div>
-      </main>
-    )
-  }
-
+// Checkout is held and the source catalog is not yet verified.
+// This avoids reading or presenting legacy placeholder SKUs as buyable stock.
+export default function ProductPage() {
   return (
-    <main className="min-h-screen bg-background pt-20 pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
-        <div className="mb-8 text-(--af-grey-light) text-sm">
-          <a href="/store" className="hover:text-(--af-red) transition-colors">Store</a>
-          <span className="mx-2">/</span>
-          <span className="text-(--af-red)">{product.name}</span>
-        </div>
-
-        <StoreProductDetail product={product} variants={variantsRaw ?? []} />
-      </div>
+    <main className="min-h-screen bg-background pt-20 pb-20 flex items-center justify-center">
+      <section className="max-w-lg px-6 text-center">
+        <h1 className="text-3xl font-bold text-(--af-cream)">This release is not available yet</h1>
+        <p className="mt-5 text-(--af-grey-light)">Physical releases will appear when the real product and fulfillment details are ready.</p>
+        <Link href="/store" className="af-btn-primary mt-8 inline-flex min-h-12 items-center justify-center rounded-full px-7 text-sm font-semibold">
+          Browse the shop
+        </Link>
+      </section>
     </main>
   )
 }

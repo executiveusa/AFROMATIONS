@@ -4,8 +4,15 @@
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "outputDirectory": ".next",
-  "regions": ["iad1"],
+  "regions": [
+    "iad1"
+  ],
   "env": {
     "NEXT_PUBLIC_API_URL": "https://api.afromations.com"
+  },
+  "git": {
+    "deploymentEnabled": {
+      "land-the-plane/hold-printify-readiness-20261228": false
+    }
   }
 }
