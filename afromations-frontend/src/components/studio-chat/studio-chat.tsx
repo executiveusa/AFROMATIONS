@@ -1,7 +1,8 @@
 'use client'
 
 import { Reply } from './reply'
-import { useEffect, useRef, useState } from 'react'
+import { HANA } from '@/lib/studio/canon'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import {
   DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, KeyRejected, askHana, drawImage, imagePrompt, wantsImage,
   type Kind, type Turn,
@@ -156,8 +157,12 @@ export function StudioChat() {
   return (
     <div className="flex min-h-[100svh] flex-col bg-(--af-black) text-(--af-cream)">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-white/10 bg-(--af-black) px-4 py-2">
-        <p className="text-sm font-extrabold tracking-[0.14em]">HANA <span className="font-normal tracking-normal text-(--af-grey-light)">by AFROMATIONS</span></p>
-        <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 rounded-full border border-white/20 px-4 text-sm font-semibold">
+        <p className="flex items-center gap-2 text-sm font-extrabold tracking-[0.14em]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hana/face.jpg" alt="" width={36} height={36} className="h-9 w-9 rounded-full" />
+          HANA <span className="font-normal tracking-normal text-(--af-grey-light) max-[419px]:hidden">by AFROMATIONS</span>
+        </p>
+        <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 whitespace-nowrap rounded-full border border-white/20 px-4 text-sm font-semibold">
           {key ? 'Your AI: connected' : 'Connect your AI'}
         </button>
       </header>
@@ -189,9 +194,12 @@ export function StudioChat() {
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4">
         {messages.length === 0 ? (
-          <div className="py-10 sm:py-16">
-            <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-(--af-grey-mid) text-4xl">花</span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.03em]" style={{ fontFamily: 'Sora, sans-serif' }}>What do you want to make?</h1>
+          <div className="pb-8 pt-3 sm:pt-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hana/hero.jpg" alt="Hana in armor, facing a burning castle" width={1672} height={941} fetchPriority="high" className="h-auto w-full rounded-2xl" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hana/face.jpg" alt="Hana" width={96} height={96} className="relative -mt-12 ml-4 h-24 w-24 rounded-full border-4 border-(--af-black)" />
+            <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.03em]" style={{ fontFamily: 'Sora, sans-serif' }}>What do you want to make?</h1>
             <p className="mt-2 text-base text-(--af-grey-light)">I&apos;m Hana, an open source anime agent.</p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {STARTERS.map((s) => (
@@ -203,13 +211,38 @@ export function StudioChat() {
                 </li>
               ))}
             </ul>
+            <details className="mt-6 border-t border-white/10 pt-2">
+              <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold">About Hana <span lang="ja" className="text-(--af-red)">花</span></summary>
+              <p className="mt-2 text-sm text-(--af-grey-light)">{HANA.title}</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/hana/full.jpg" alt="Hana, full length, with her swords and bow" width={421} height={1123} loading="lazy" className="mx-auto mt-4 h-auto w-full max-w-xs rounded-xl" />
+              <dl className="mt-4 space-y-3 text-base">
+                {HANA.facts.map(([label, value]) => (
+                  <div key={label}><dt className="text-sm text-(--af-grey-light)">{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+              <p className="mt-5 text-base leading-7">{HANA.backstory}</p>
+              <blockquote className="mt-5 border-l-2 border-(--af-red) pl-4">
+                <p lang="ja" className="text-base leading-7">{HANA.mottoJa}</p>
+                <p className="mt-2 text-sm text-(--af-grey-light)">{HANA.motto}</p>
+              </blockquote>
+            </details>
           </div>
         ) : (
           <div className="space-y-4 py-6" role="log" aria-live="polite">
-            {messages.map((m) => {
+            {messages.map((m, i) => {
               const look = m.role === 'assistant' ? parseLook(m.content) : null
+              const hanaStarts = m.role === 'assistant' && messages[i - 1]?.role !== 'assistant'
               return (
-                <div key={m.id} className={`hana-reveal max-w-[92%] rounded-2xl px-4 py-3 text-base leading-7 ${m.role === 'user' ? 'ml-auto w-fit bg-(--af-red) text-white' : m.error ? 'border border-red-400/40 text-red-200' : 'bg-(--af-grey)'}`}>
+                <Fragment key={m.id}>
+                {hanaStarts && (
+                  <p className="flex items-center gap-2 text-sm font-semibold">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/hana/face.jpg" alt="" width={32} height={32} className="h-8 w-8 rounded-full" />
+                    Hana
+                  </p>
+                )}
+                <div className={`hana-reveal max-w-[92%] rounded-2xl px-4 py-3 text-base leading-7 ${m.role === 'user' ? 'ml-auto w-fit bg-(--af-red) text-white' : m.error ? 'border border-red-400/40 text-red-200' : 'bg-(--af-grey)'}`}>
                   {m.role === 'assistant' ? <Reply text={look ? m.content.replace(/```[\s\S]*?```/, '').trim() : m.content} /> : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
                   {look && (
                     <>
@@ -229,6 +262,7 @@ export function StudioChat() {
                     </>
                   )}
                 </div>
+                </Fragment>
               )
             })}
           </div>

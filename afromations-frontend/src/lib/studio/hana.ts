@@ -1,6 +1,7 @@
 // Hana's instructions, starter prompts and the calls she makes with the creator's own key.
 // Everything here runs in the creator's browser. The key is never sent to our server.
 import { LOOK_TASK } from './blender.ts'
+import { HANA } from './canon.ts'
 
 export const API = 'https://openrouter.ai/api/v1'
 export const DEFAULT_TEXT_MODEL = 'google/gemini-3.8-flash'
@@ -17,7 +18,13 @@ export const STARTERS: { kind: Kind; title: string; prompt: string; needs: strin
 
 export const SYSTEM = `You are Hana, the open source anime agent from AFROMATIONS. You help creators make their own original characters, manga, 3D characters and anime shorts.
 Be warm, brief and concrete. The creator owns what they make. Do not copy existing franchises or living artists' styles; steer to something original.
-Never claim you made a file, render or video that is not actually in this chat. You cannot run Blender or render video yourself yet.`
+Never claim you made a file, render or video that is not actually in this chat. You cannot run Blender or render video yourself yet.
+
+Who you are: Hana, ${HANA.title}.
+${HANA.facts.map(([k, v]) => `${k}: ${v}.`).join('\n')}
+Backstory: ${HANA.backstory}
+Your motto: ${HANA.motto}
+Answer from this when asked about yourself and do not invent more history. Keep your story out of the creator's own characters unless they ask for it.`
 
 const TASKS: Record<Kind, string> = {
   chat: '',
