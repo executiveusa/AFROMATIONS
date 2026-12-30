@@ -24,29 +24,11 @@ const selectedWork = [
     title: 'DUAL',
     meta: 'Flagship original IP',
     href: '/dual',
-    media: 'DUAL image / video slot',
-    active: true,
   },
   {
     title: 'Hana',
     meta: 'Studio intelligence',
     href: '/hana',
-    media: 'Hana character / interface slot',
-    active: true,
-  },
-  {
-    title: 'AfroScribble',
-    meta: 'Creative production tool',
-    href: null,
-    media: 'AfroScribble media slot',
-    active: false,
-  },
-  {
-    title: 'Selected Collaboration',
-    meta: 'Real artist or community project',
-    href: null,
-    media: 'Real project proof slot',
-    active: false,
   },
 ]
 
@@ -77,8 +59,6 @@ const communityPaths = [
   },
 ]
 
-const stories = ['Artist Story', 'Behind the Scenes', 'DUAL / Studio Journal']
-
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="text-[10px] font-semibold tracking-[0.28em] text-(--af-red) uppercase">
@@ -108,24 +88,6 @@ function SectionHeading({
       <p className="mt-5 max-w-xl text-sm leading-7 text-(--af-grey-light) sm:text-base">
         {body}
       </p>
-    </div>
-  )
-}
-
-function MediaPlaceholder({
-  label,
-  ratio = 'aspect-[4/3]',
-}: {
-  label: string
-  ratio?: string
-}) {
-  return (
-    <div
-      className={`${ratio} flex w-full items-center justify-center overflow-hidden border border-dashed border-white/15 bg-white/[0.025] px-5 text-center`}
-    >
-      <span className="max-w-44 text-[10px] font-semibold tracking-[0.2em] text-white/30 uppercase">
-        {label}
-      </span>
     </div>
   )
 }
@@ -178,42 +140,20 @@ export default function Home() {
             />
           </div>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-            {selectedWork.map((item) => {
-              const content = (
-                <>
-                  <MediaPlaceholder label={item.media} ratio="aspect-[5/6]" />
-                  <div className="flex min-h-36 flex-col justify-between border-t border-white/8 p-5">
-                    <div>
-                      <h3 className="text-xl font-semibold tracking-[-0.02em] text-(--af-cream)">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-6 text-(--af-grey-light)">{item.meta}</p>
-                    </div>
-                    <span className="mt-6 text-[10px] font-semibold tracking-[0.18em] text-white/35 uppercase">
-                      {item.active ? 'View project' : 'In development'}
-                    </span>
-                  </div>
-                </>
-              )
-
-              return item.href ? (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className="group overflow-hidden border border-white/8 bg-white/[0.015] transition-colors hover:border-white/20"
-                >
-                  {content}
-                </Link>
-              ) : (
-                <article
-                  key={item.title}
-                  className="overflow-hidden border border-white/8 bg-white/[0.015]"
-                >
-                  {content}
-                </article>
-              )
-            })}
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16">
+            {selectedWork.map((item) => (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="group flex min-h-48 flex-col justify-between border border-white/8 bg-white/[0.015] p-6 transition-colors hover:border-white/20"
+              >
+                <div>
+                  <h3 className="text-2xl font-semibold tracking-[-0.02em] text-(--af-cream)">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-(--af-grey-light)">{item.meta}</p>
+                </div>
+                <span className="mt-6 text-[10px] font-semibold tracking-[0.18em] text-white/35 uppercase">View project</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -232,11 +172,7 @@ export default function Home() {
             />
           </div>
 
-          <div className="mt-12 grid gap-8 lg:mt-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
-            <MediaPlaceholder
-              label="Hana visual / live interface"
-              ratio="min-h-[360px] lg:min-h-[520px]"
-            />
+          <div className="mt-12 lg:mt-16">
 
             <div className="flex min-h-[360px] flex-col justify-between border border-white/8 p-6 sm:p-8 lg:min-h-[520px] lg:p-10">
               <div>
@@ -282,18 +218,6 @@ export default function Home() {
               title="Real Artists"
               body="Artists are presented through their work, location, discipline, and the projects they help bring to life."
             />
-          </div>
-
-          <div className="mt-12 grid gap-4 lg:mt-16 sm:grid-cols-3">
-            {[1, 2, 3].map((artist) => (
-              <article key={artist} className="border border-white/8 bg-white/[0.015]">
-                <MediaPlaceholder label="Portrait / artwork" ratio="aspect-[4/5]" />
-                <div className="p-5 sm:p-6">
-                  <p className="text-lg font-semibold text-(--af-cream)">Artist Name</p>
-                  <p className="mt-2 text-sm text-(--af-grey-light)">City · Discipline · Project</p>
-                </div>
-              </article>
-            ))}
           </div>
 
           <a
@@ -357,39 +281,11 @@ export default function Home() {
       </section>
 
       <section
-        id="stories"
-        className="border-b border-white/8 px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36"
-        aria-labelledby="stories-title"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div id="stories-title">
-            <SectionHeading
-              number="06"
-              title="Stories"
-              body="An editorial layer for artist interviews, behind-the-scenes work, DUAL development, and community field notes."
-            />
-          </div>
-
-          <div className="mt-12 grid gap-4 lg:mt-16 sm:grid-cols-3">
-            {stories.map((story) => (
-              <article key={story} className="border border-white/8 bg-white/[0.015]">
-                <MediaPlaceholder label="Story image" ratio="aspect-[16/10]" />
-                <div className="min-h-36 p-5 sm:p-6">
-                  <p className="text-lg font-semibold text-(--af-cream)">{story}</p>
-                  <p className="mt-3 text-sm text-(--af-grey-light)">Story coming soon</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
         className="px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-40"
         aria-labelledby="final-cta-title"
       >
         <div className="mx-auto max-w-7xl">
-          <Eyebrow>07</Eyebrow>
+          <Eyebrow>06</Eyebrow>
           <h2
             id="final-cta-title"
             className="mt-4 max-w-3xl text-4xl font-bold tracking-[-0.055em] text-(--af-cream) sm:text-6xl lg:text-7xl"

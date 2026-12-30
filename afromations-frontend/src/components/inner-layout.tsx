@@ -1,5 +1,4 @@
 import { Navbar } from '@/components/navbar'
-import { HannaChat } from '@/components/hanna-chat'
 import { ScrollReveal } from '@/components/scroll-reveal'
 
 export function InnerLayout({ children }: { children: React.ReactNode }) {
@@ -8,7 +7,6 @@ export function InnerLayout({ children }: { children: React.ReactNode }) {
       <Navbar />
       <ScrollReveal />
       {children}
-      <HannaChat />
     </>
   )
 }

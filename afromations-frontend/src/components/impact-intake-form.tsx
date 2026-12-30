@@ -37,6 +37,7 @@ export function ImpactIntakeForm({ formType, title, description, fields, onSucce
     timeline: '',
     message: '',
     consent: false,
+    website: '',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -78,21 +79,23 @@ export function ImpactIntakeForm({ formType, title, description, fields, onSucce
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/impact/intake', {
+      const response = await fetch('/api/intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          intake_type: formType,
+          kind: formType,
           name: formData.name,
           email: formData.email,
           phone: formData.phone || null,
           organization: formData.organization || null,
           neighborhood: formData.neighborhood || null,
-          project_type: formData.projectType || null,
-          budget_range: formData.budgetRange || null,
+          projectType: formData.projectType || null,
+          budgetRange: formData.budgetRange || null,
           timeline: formData.timeline || null,
           message: formData.message,
           consent: formData.consent,
+          role: formData.role || null,
+          website: formData.website,
         }),
       })
 
@@ -113,6 +116,7 @@ export function ImpactIntakeForm({ formType, title, description, fields, onSucce
         timeline: '',
         message: '',
         consent: false,
+        website: '',
       })
 
       if (onSuccess) onSuccess()
@@ -138,9 +142,6 @@ export function ImpactIntakeForm({ formType, title, description, fields, onSucce
         <p className="text-(--af-cream) mb-4">
           We&apos;ve received your submission. We&apos;ll be in touch soon to discuss next steps.
         </p>
-        <p className="text-sm text-(--af-cream) opacity-90">
-          Check your email for confirmation details.
-        </p>
       </motion.div>
     )
   }
@@ -157,6 +158,9 @@ export function ImpactIntakeForm({ formType, title, description, fields, onSucce
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={formData.website} onChange={(event) => setFormData(prev => ({ ...prev, website: event.target.value }))} /></label>
+        </div>
         {/* Name */}
         {fields.name && (
           <div>

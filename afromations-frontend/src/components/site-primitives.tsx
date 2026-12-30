@@ -8,22 +8,9 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   )
 }
 
-export function MediaSlot({
-  label,
-  className = '',
-}: {
-  label: string
-  className?: string
-}) {
-  return (
-    <div
-      className={`flex min-h-56 items-center justify-center border border-dashed border-white/15 bg-white/[.018] p-6 text-center ${className}`}
-    >
-      <span className="max-w-56 text-[10px] font-semibold tracking-[0.18em] text-white/30 uppercase">
-        {label}
-      </span>
-    </div>
-  )
+// Empty media boxes are not shown to visitors. Real approved art goes here.
+export function MediaSlot(_: { label: string; className?: string }) {
+  return null
 }
 
 export function PageIntro({

@@ -62,11 +62,11 @@ export const ja: typeof en = {
     '週刊ダイジェスト、トレンドトピックディスカッション、クリエイタースポットライト。最大のブラックアニメコミュニティを一緒に作ろう。',
 
   // Blog Preview
-  'blog.eyebrow': 'トレンド',
-  'blog.title': 'アニメパルス',
+  'blog.eyebrow': 'ジャーナル',
+  'blog.title': 'スタジオジャーナル',
   'blog.description':
-    'エージェント・ハンナがリアルタイムで監視するアニメトレンド。コミュニティのために自動生成・キュレーションされた記事。',
-  'blog.empty': 'ライブアニメトレンドを表示するにはHanna APIをデプロイしてください。',
+    'アート、権利、ライセンスの分かりやすいガイドです。',
+  'blog.empty': '新しい記事を準備中です。',
 
   // Gallery
   'gallery.eyebrow': '私たちの作品',
