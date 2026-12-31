@@ -16,8 +16,17 @@ import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/
 type Message = Turn & { id: number; image?: string; under?: string; error?: boolean }
 
 const EXAMPLES = [
-  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 848, height: 1264, max: '' },
+  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', ja: '/examples/manga-ja.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 848, height: 1264, max: '' },
   { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier with her bike in the rain', width: 700, height: 523, max: '' },
+]
+
+// The sample's Japanese lines in English, in reading order.
+const MANGA_IN_ENGLISH = [
+  'Grandpa\u2019s junk\u2026 it\u2019s all cobwebs.',
+  'Hm\u2026? This brush\u2026',
+  'Eek!?',
+  'So you finally showed up, little miss. Left alone for fifty years, my bristles are stiff as a board. Bring me paper before I lose my temper!',
+  'Th-the brush\u2026 talked!?',
 ]
 
 // A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
@@ -335,15 +344,28 @@ export function StudioChat() {
             <h2 className="mt-6 text-lg font-bold">What Hana made in our test</h2>
             <p className="text-sm text-(--af-grey-light)">Tap a picture to make it bigger.</p>
             <div className="mt-3 grid items-start gap-5 sm:grid-cols-2">
-              {EXAMPLES.map((e) => (
-                <figure key={e.src} className="rounded-2xl border border-white/15 p-3">
-                  <figcaption className="text-sm"><span className="font-semibold">{e.label}.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;{e.asked}&rdquo;</figcaption>
-                  <button type="button" onClick={() => { setWhole(true); setZoom(e) }} aria-label={`Enlarge: ${e.alt}`} className="mt-2 block w-full cursor-zoom-in">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={e.src} alt={e.alt} width={e.width} height={e.height} className={`mx-auto h-auto w-full rounded-lg ${e.max}`} />
-                  </button>
-                </figure>
-              ))}
+              {EXAMPLES.map((e) => {
+                const japanese = !!e.ja && lettering === 'ja'
+                const shown = japanese ? { ...e, src: e.ja!, alt: 'The same manga page with Japanese lettering' } : e
+                return (
+                  <figure key={e.src} className="rounded-2xl border border-white/15 p-3">
+                    <figcaption className="text-sm"><span className="font-semibold">{e.label}.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;{e.asked}&rdquo;</figcaption>
+                    {e.ja && <div className="mt-2">{letteringChoice}</div>}
+                    <button type="button" onClick={() => { setWhole(true); setZoom(shown) }} aria-label={`Enlarge: ${shown.alt}`} className="mt-2 block w-full cursor-zoom-in">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={shown.src} alt={shown.alt} width={e.width} height={e.height} className={`mx-auto h-auto w-full rounded-lg ${e.max}`} />
+                    </button>
+                    {japanese && (
+                      <div className="mt-2 text-sm leading-6">
+                        <p className="text-(--af-grey-light)">We added the Japanese lettering to Hana&apos;s art. In English, right to left:</p>
+                        <ol className="list-inside">
+                          {MANGA_IN_ENGLISH.map((line) => <li key={line}>{line}</li>)}
+                        </ol>
+                      </div>
+                    )}
+                  </figure>
+                )
+              })}
               <figure className="rounded-2xl border border-white/15 p-3">
                 <figcaption className="text-sm"><span className="font-semibold">A short video plan.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;A boxer walks to the ring while the city watches on screens.&rdquo;</figcaption>
                 <p className="mt-2 text-sm leading-6"><span className="font-semibold">Shot {PLAN_SHOT[0]}, {PLAN_SHOT[1]}.</span> {PLAN_SHOT[2]}</p>
