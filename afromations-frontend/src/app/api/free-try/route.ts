@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
   if (!origin || new URL(origin).host !== request.headers.get('host')) return no('Not allowed', 403)
   const raw = await request.text()
   if (raw.length > 2000) return no('Too long', 413)
-  let body: { kind?: unknown; request?: unknown }
+  let body: { kind?: unknown; request?: unknown; lettering?: unknown }
   try {
     body = JSON.parse(raw)
   } catch {
@@ -85,8 +85,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const bodies = freeBodies(body.kind, text)
-    const reply = await askHana(key, DEFAULT_TEXT_MODEL, body.kind, bodies.history)
+    const lettering = body.lettering === 'ja' ? 'ja' : 'en'
+    const bodies = freeBodies(body.kind, text, lettering)
+    const reply = await askHana(key, DEFAULT_TEXT_MODEL, body.kind, bodies.history, lettering)
     const image = await drawImage(key, DEFAULT_IMAGE_MODEL, bodies.image(reply))
     const response = NextResponse.json({ reply, image })
     response.cookies.set(COOKIE, '1', { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365 })

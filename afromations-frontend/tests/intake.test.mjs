@@ -90,3 +90,15 @@ test('free try: the studio key is only used when the provider itself caps it at 
     assert.equal(freeTry.keyIsCapped(bad), false)
   }
 })
+
+test('pages are lettered in English unless Japanese is chosen', async () => {
+  const { splitTranslation, imagePrompt, chatBody } = await import('../src/lib/studio/hana.ts')
+  const script = 'Panel 1: 「これは？」\n\n### English translation\nPanel 1: What is this?'
+  assert.deepEqual(splitTranslation(script), ['Panel 1: 「これは？」', '### English translation\nPanel 1: What is this?'])
+  assert.ok(!imagePrompt('manga', 'a page', 'x').includes('Japanese only'))
+  assert.ok(!imagePrompt('manga', 'a page', 'x').includes('vertically'))
+  assert.ok(!chatBody('m', 'manga', []).messages[0].content.includes('natural Japanese'))
+  assert.ok(chatBody('m', 'manga', [], 'ja').messages[0].content.includes('natural Japanese'))
+  const picture = imagePrompt('manga', 'a page', script, 'ja')
+  assert.ok(picture.includes('vertically') && !picture.includes('What is this?'))
+})

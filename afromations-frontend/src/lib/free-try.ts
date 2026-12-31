@@ -1,6 +1,6 @@
 // One free picture per visitor, paid by the studio. Three independent limits keep the spend under $10:
 // the provider key's own $10 limit, a fixed number of tries, and one try per visitor.
-import { imagePrompt, type Kind } from './studio/hana.ts'
+import { imagePrompt, type Kind, type Lettering } from './studio/hana.ts'
 
 export const MAX_TRIES = 150
 export const MAX_DOLLARS = 10
@@ -34,9 +34,9 @@ export async function reserve(ledger: Ledger, visitor: string): Promise<'ok' | '
   return 'gone'
 }
 
-export function freeBodies(kind: FreeKind, request: string) {
+export function freeBodies(kind: FreeKind, request: string, lettering: Lettering = 'en') {
   return {
     history: [{ role: 'user' as const, content: request }],
-    image: (script: string) => imagePrompt(kind, request, script),
+    image: (script: string) => imagePrompt(kind, request, script, lettering),
   }
 }

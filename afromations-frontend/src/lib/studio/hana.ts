@@ -50,20 +50,34 @@ export function kindFromText(text: string): Kind {
   return 'chat'
 }
 
+// English is the default lettering. Japanese is the reader's choice, with the English shown under the page.
+export type Lettering = 'en' | 'ja'
+
+const JA_SCRIPT = 'Write every line of dialogue in short, natural Japanese, the way a Japanese manga would letter it, and every sound effect in katakana or hiragana, never romaji. Shot and action notes stay in English. End with a section headed exactly "English translation" that gives, panel by panel, the meaning of every Japanese line and sound effect.'
+const JA_PICTURE = 'All lettering is Japanese: dialogue set vertically (top to bottom, columns right to left), balloons read right to left, sound effects in katakana or hiragana. No English words, Latin letters or romaji anywhere. Use only the exact Japanese lines and sound effects in the notes, with correctly formed characters.'
+
+// The English goes under the picture, never into it.
+export function splitTranslation(script: string): [string, string] {
+  const at = script.search(/^[#*_ \t]*English translation/im)
+  return at < 0 ? [script, ''] : [script.slice(0, at).trim(), script.slice(at).trim()]
+}
+
 export const wantsImage = (kind: Kind) => kind === 'character' || kind === 'manga'
 
 // The style rule goes last so it wins over the request and the notes.
-export function imagePrompt(kind: Kind, request: string, script: string) {
+export function imagePrompt(kind: Kind, request: string, script: string, lettering: Lettering = 'en') {
+  const japanese = kind === 'manga' && lettering === 'ja'
   const what = kind === 'manga'
     ? 'One single tall portrait Japanese manga page (2:3, never a two page spread) with 4 to 6 panels ordered right to left then top to bottom, speech balloons read right to left, clean G-pen ink, screentones, speed lines, no watermark.'
     : 'An original Japanese manga character, full body, black ink line art with screentone shading, plain white background, no text, no watermark.'
-  return `${what}\nRequest: ${request}\nNotes:\n${script.slice(0, 3000)}\nStyle rules, these override everything above: ${STYLE}`
+  return `${what}\nRequest: ${request}\nNotes:\n${(japanese ? splitTranslation(script)[0] : script).slice(0, 3000)}${japanese ? `\nLettering: ${JA_PICTURE}` : ''}\nStyle rules, these override everything above: ${STYLE}`
 }
 
 export type Turn = { role: 'user' | 'assistant'; content: string }
 
-export function chatBody(model: string, kind: Kind, history: Turn[]) {
-  const system = TASKS[kind] ? `${SYSTEM}\n\nFor this request: ${TASKS[kind]}` : SYSTEM
+export function chatBody(model: string, kind: Kind, history: Turn[], lettering: Lettering = 'en') {
+  const task = kind === 'manga' && lettering === 'ja' ? `${TASKS[kind]} ${JA_SCRIPT}` : TASKS[kind]
+  const system = task ? `${SYSTEM}\n\nFor this request: ${task}` : SYSTEM
   return { model, max_tokens: 16000, reasoning: { effort: 'low' }, messages: [{ role: 'system', content: system }, ...history.slice(-12)] }
 }
 
@@ -89,8 +103,8 @@ async function post(path: string, key: string, body: unknown) {
   return data
 }
 
-export async function askHana(key: string, model: string, kind: Kind, history: Turn[]): Promise<string> {
-  const data = await post('/chat/completions', key, chatBody(model, kind, history))
+export async function askHana(key: string, model: string, kind: Kind, history: Turn[], lettering: Lettering = 'en'): Promise<string> {
+  const data = await post('/chat/completions', key, chatBody(model, kind, history, lettering))
   const text = data.choices?.[0]?.message?.content
   if (!text) throw new Error(friendlyError(500, 'empty reply'))
   return data.choices[0].finish_reason === 'length' ? `${text}\n\n(The reply was cut off. Ask Hana to continue.)` : text

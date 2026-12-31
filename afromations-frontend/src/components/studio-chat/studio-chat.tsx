@@ -5,15 +5,15 @@ import { PLAN_FULL, PLAN_SHOT } from '@/lib/studio/example-plan'
 import { Navbar } from '@/components/navbar'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
-  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, KeyRejected, askHana, drawImage, imagePrompt, kindFromText, wantsImage,
-  type Kind, type Turn,
+  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, KeyRejected, askHana, drawImage, imagePrompt, kindFromText, splitTranslation, wantsImage,
+  type Kind, type Lettering, type Turn,
 } from '@/lib/studio/hana'
 import { blenderScript, parseLook } from '@/lib/studio/blender'
 import { makeAnimatic } from '@/lib/studio/animatic'
 import { clearChat, loadChat, saveChat } from '@/lib/studio/history'
 import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/studio/connect'
 
-type Message = Turn & { id: number; image?: string; error?: boolean }
+type Message = Turn & { id: number; image?: string; under?: string; error?: boolean }
 
 const EXAMPLES = [
   { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 848, height: 1264, max: '' },
@@ -74,6 +74,29 @@ export function StudioChat() {
   useEffect(() => {
     if (zoom) zoomRef.current?.showModal()
   }, [zoom])
+  const [lettering, setLettering] = useState<Lettering>('en')
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('hana.lettering') === 'ja') setLettering('ja')
+    } catch {}
+  }, [])
+  const chooseLettering = (value: Lettering) => {
+    setLettering(value)
+    try {
+      localStorage.setItem('hana.lettering', value)
+    } catch {}
+  }
+  const letteringChoice = (
+    <div className="flex items-center gap-2 text-sm" role="group" aria-label="Manga page lettering">
+      <span className="text-(--af-grey-light)">Page lettering</span>
+      {(['en', 'ja'] as const).map((value) => (
+        <button key={value} type="button" onClick={() => chooseLettering(value)} aria-pressed={lettering === value} lang={value}
+          className={`min-h-11 rounded-full border px-4 ${lettering === value ? 'border-white bg-white text-black' : 'border-white/20'}`}>
+          {value === 'en' ? 'English' : '日本語'}
+        </button>
+      ))}
+    </div>
+  )
   const [picked, setPicked] = useState<Kind | null>(null)
   const [free, setFree] = useState(false)
   useEffect(() => {
@@ -164,12 +187,13 @@ export function StudioChat() {
     const history: Turn[] = [...messages.filter((m) => !m.error).map(({ role, content }) => ({ role, content })), { role: 'user', content: request }]
     try {
       setBusy('Hana is writing…')
-      const reply = await askHana(key, textModel, kind, history)
-      add({ role: 'assistant', content: reply })
+      const reply = await askHana(key, textModel, kind, history, lettering)
+      const [script, english] = kind === 'manga' ? splitTranslation(reply) : [reply, '']
+      add({ role: 'assistant', content: script })
       if (wantsImage(kind)) {
         setBusy('Hana is drawing… this can take a minute.')
-        const image = await toInk(await drawImage(key, imageModel, imagePrompt(kind, request, reply)))
-        add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image })
+        const image = await toInk(await drawImage(key, imageModel, imagePrompt(kind, request, reply, lettering)))
+        add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image, under: english })
       }
     } catch (e) {
       if (e instanceof KeyRejected) {
@@ -197,13 +221,14 @@ export function StudioChat() {
     setNotice('')
     setBusy('Hana is writing and drawing… this can take a minute.')
     try {
-      const response = await fetch('/api/free-try', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, request: text }) })
+      const response = await fetch('/api/free-try', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, request: text, lettering }) })
       const data = await response.json().catch(() => null)
       if (!response.ok || !data?.image) throw new Error(data?.error ?? 'Hana could not finish that. Please try again.')
       const image = await toInk(data.image)
       add({ role: 'user', content: text })
-      add({ role: 'assistant', content: data.reply })
-      add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image })
+      const [script, english] = kind === 'manga' ? splitTranslation(data.reply) : [data.reply, '']
+      add({ role: 'assistant', content: script })
+      add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image, under: english })
       dropRequest()
       setPicked(null)
       setDraft('')
@@ -259,6 +284,7 @@ export function StudioChat() {
                 <p className="mt-1 text-sm text-(--af-grey-light)">You get: {pick.needs.charAt(0).toLowerCase() + pick.needs.slice(1)}.</p>
               </div>
             )}
+            {pick?.kind === 'manga' && letteringChoice}
             {canFree && (
               <>
                 <button type="button" onClick={tryFree} className="af-btn-primary min-h-12 w-full rounded-full text-base font-semibold">Make it now, free</button>
@@ -365,6 +391,7 @@ export function StudioChat() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={m.image} alt={m.content} className="mt-3 w-full rounded-xl" />
                       <button type="button" onClick={() => download('hana.png', m.image!)} className="mt-3 min-h-11 rounded-full border border-white/25 px-4 text-sm font-semibold">Download picture</button>
+                      {m.under && <div className="mt-3 text-sm leading-6"><Reply text={m.under} /></div>}
                     </>
                   )}
                 </div>
@@ -407,6 +434,7 @@ export function StudioChat() {
             ))}
           </div>
         )}
+        <div className="mx-auto mb-2 max-w-2xl">{letteringChoice}</div>
         <form className="mx-auto flex max-w-2xl items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
           <textarea value={draft} onChange={(e) => {
               const text = e.target.value
