@@ -16,9 +16,8 @@ import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/
 type Message = Turn & { id: number; image?: string; error?: boolean }
 
 const EXAMPLES = [
-  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 640, height: 954, max: '', note: '', file: '' },
-  { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier in the rain', width: 848, height: 1264, max: '', note: '', file: '' },
-  { label: 'A 3D script', asked: 'A chibi fox mage with a big hood and a lantern staff.', src: '/examples/kitsune.jpg', alt: 'The fox mage from the script, rendered in Blender', width: 900, height: 900, max: '', note: 'A preset chibi: Hana picks the colors, ears, hair, outfit and prop. This is that script run in Blender, a free 3D app.', file: '/examples/kitsune.py' },
+  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 640, height: 954, max: '' },
+  { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier in the rain', width: 848, height: 1264, max: '' },
 ]
 
 // A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
@@ -32,6 +31,24 @@ const readPending = (): { text: string; kind: Kind; starter: boolean } | null =>
 }
 const holdRequest = (text: string, kind: Kind, starter = false) => sessionStorage.setItem(PENDING, JSON.stringify({ text, kind, starter }))
 const dropRequest = () => sessionStorage.removeItem(PENDING)
+
+// Whatever the picture model returns, it is shown and saved in black and white.
+const toInk = async (src: string) => {
+  const img = new Image()
+  img.src = src
+  await img.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = img.naturalWidth
+  canvas.height = img.naturalHeight
+  const ctx = canvas.getContext('2d')!
+  ctx.drawImage(img, 0, 0)
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = 0.299 * pixels.data[i] + 0.587 * pixels.data[i + 1] + 0.114 * pixels.data[i + 2]
+  }
+  ctx.putImageData(pixels, 0, 0)
+  return canvas.toDataURL('image/png')
+}
 
 const download = (name: string, href: string) => {
   const a = document.createElement('a')
@@ -147,7 +164,7 @@ export function StudioChat() {
       add({ role: 'assistant', content: reply })
       if (wantsImage(kind)) {
         setBusy('Hana is drawing… this can take a minute.')
-        const image = await drawImage(key, imageModel, imagePrompt(kind, request, reply))
+        const image = await toInk(await drawImage(key, imageModel, imagePrompt(kind, request, reply)))
         add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image })
       }
     } catch (e) {
@@ -237,7 +254,7 @@ export function StudioChat() {
       <main className={`mx-auto w-full flex-1 px-4 pt-16 ${messages.length === 0 ? 'max-w-4xl' : 'max-w-2xl'}`}>
         {messages.length === 0 ? (
           <div className="pb-6 pt-4">
-            <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl" style={{ fontFamily: 'Sora, sans-serif' }}>Make anime characters and manga pages.</h1>
+            <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl" style={{ fontFamily: 'Sora, sans-serif' }}>Make Japanese manga characters and pages.</h1>
             <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {STARTERS.map((s) => (
                 <li key={s.kind}>
@@ -259,8 +276,6 @@ export function StudioChat() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={e.src} alt={e.alt} width={e.width} height={e.height} className={`mx-auto h-auto w-full rounded-lg ${e.max}`} />
                   </button>
-                  {e.note && <p className="mt-2 text-sm text-(--af-grey-light)">{e.note}</p>}
-                  {e.file && <a href={e.file} download className="mt-2 inline-flex min-h-11 items-center rounded-full border border-white/25 px-4 text-sm font-semibold">Download this script</a>}
                 </figure>
               ))}
               <figure className="rounded-2xl border border-white/15 p-3">

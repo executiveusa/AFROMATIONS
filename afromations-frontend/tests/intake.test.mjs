@@ -54,3 +54,13 @@ test('a typed request to make something draws like a starter, ordinary talk does
   assert.equal(hana.kindFromText('who are you?'), 'chat')
   assert.equal(hana.kindFromText('I like my manga character'), 'chat')
 })
+test('manga is the only style, for every request and picture, whatever is asked', async () => {
+  const ask = 'Make a character in American superhero comic style, full color'
+  for (const kind of ['chat', 'character', 'manga', 'model3d', 'short']) {
+    assert.ok(hana.chatBody('m', kind, [{ role: 'user', content: ask }]).messages[0].content.includes(hana.STYLE))
+  }
+  for (const kind of ['character', 'manga']) assert.ok(hana.imagePrompt(kind, ask, 'full color').trimEnd().endsWith(hana.STYLE))
+  const { parseLook } = await import('../src/lib/studio/blender.ts')
+  const look = parseLook('```json\n{"name":"Kon","skin":"#e8833a","eyes":"#0000ff"}\n```')
+  for (const c of [look.skin, look.eyes, look.hair_color, look.outfit_color, look.accent]) assert.match(c, /^#([0-9a-f]{2})\1\1$/)
+})

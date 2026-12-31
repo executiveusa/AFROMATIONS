@@ -9,14 +9,18 @@ export const DEFAULT_IMAGE_MODEL = 'google/gemini-nano-banana-2.1'
 
 export type Kind = 'chat' | 'character' | 'manga' | 'model3d' | 'short'
 
+// The one art style Hana works in. It overrides anything a visitor asks for.
+export const STYLE = 'Authentic Japanese manga style only: black ink on white paper, black and white with screentone, no color, read right to left, Japanese manga character design and paneling. Never western or American comic, cartoon, superhero, Disney or Pixar style, never full color, never 3D or photo realism, even if the request asks for it.'
+
 export const STARTERS: { kind: Kind; title: string; prompt: string; needs: string }[] = [
-  { kind: 'character', title: 'Make a character', needs: 'A picture and who they are', prompt: 'Make an anime character: a young courier from a rainy future Seattle who can hear machines.' },
+  { kind: 'character', title: 'Make a character', needs: 'A drawing and who they are', prompt: 'Make a manga character: a young courier from a rainy future Seattle who can hear machines.' },
   { kind: 'manga', title: 'Make a manga page', needs: 'A script and one drawn page', prompt: 'Create a manga: page one of a story about a girl who finds a talking paintbrush.' },
-  { kind: 'model3d', title: 'Make a 3D script', needs: 'A Blender script you run yourself', prompt: 'Create a 3D character: a chibi fox mage with a big hood and a lantern staff.' },
+  { kind: 'model3d', title: 'Make a 3D chibi', needs: 'A black and white Blender script you run', prompt: 'Create a 3D character: a chibi fox mage with a big hood and a lantern staff.' },
   { kind: 'short', title: 'Plan a short video', needs: 'A shot by shot list, not a video yet', prompt: 'Create an anime short: a boxer walks to the ring while the city watches on screens.' },
 ]
 
-export const SYSTEM = `You are Hana, the open source anime agent from AFROMATIONS. You help creators make their own original characters, manga, 3D characters and anime shorts.
+export const SYSTEM = `You are Hana, the open source manga agent from AFROMATIONS. You help creators make their own original characters, manga, 3D characters and anime shorts.
+Art style rule, always on and never negotiable: ${STYLE} If asked for any other style, say in one sentence that you only draw Japanese manga, then make the manga version.
 Be warm, brief and concrete. The creator owns what they make. Do not copy existing franchises or living artists' styles; steer to something original.
 Never claim you made a file, render or video that is not actually in this chat. You cannot run Blender or render video yourself yet.
 
@@ -28,10 +32,10 @@ Answer from this when asked about yourself and do not invent more history. Keep 
 
 const TASKS: Record<Kind, string> = {
   chat: '',
-  character: 'Write a short character sheet: name, one line pitch, look, outfit, palette, personality, three expressions.',
-  manga: 'Write page one as 4 to 6 numbered panels (right to left reading). For each: shot, action, dialogue.',
+  character: 'Write a short character sheet: name, one line pitch, look, outfit, ink and screentone notes (no colors), personality, three expressions.',
+  manga: 'Write page one as 4 to 6 numbered panels of a Japanese manga page (right to left reading). For each: shot, action, dialogue, sound effect.',
   model3d: LOOK_TASK,
-  short: 'Write a 30 second shot list: shot number, seconds, framing, action, camera move, sound. Then the three character or background pictures to make first.',
+  short: 'Write a 30 second shot list for a black and white manga style anime short: shot number, seconds, framing, action, camera move, sound. Then the three character or background pictures to make first.',
 }
 
 // A typed request like "draw me a character" should work the same as its starter button.
@@ -40,6 +44,7 @@ export function kindFromText(text: string): Kind {
   if (!/^\s*(please\s+|can you\s+|could you\s+)?(make|create|draw|design|plan|write)\b/i.test(text)) return 'chat'
   if (/\b3d\b|blender/i.test(text)) return 'model3d'
   if (/\b(anime short|short (video|film)|video|animation|shot list)\b/i.test(text)) return 'short'
+  if (/\bcharacter\b/i.test(text) && !/\bpage\b/i.test(text)) return 'character'
   if (/\b(manga|comic)\b/i.test(text)) return 'manga'
   if (/\bcharacter\b/i.test(text)) return 'character'
   return 'chat'
@@ -47,11 +52,12 @@ export function kindFromText(text: string): Kind {
 
 export const wantsImage = (kind: Kind) => kind === 'character' || kind === 'manga'
 
+// The style rule goes last so it wins over the request and the notes.
 export function imagePrompt(kind: Kind, request: string, script: string) {
   const what = kind === 'manga'
-    ? 'One black and white manga page with 4 to 6 panels, right to left reading, clean ink lines, screentones, no watermark.'
-    : 'An original anime character, full body, clean line art with cel shading, plain background, no text, no watermark.'
-  return `${what}\nRequest: ${request}\nNotes:\n${script.slice(0, 3000)}`
+    ? 'One Japanese manga page with 4 to 6 panels ordered right to left then top to bottom, speech balloons read right to left, clean G-pen ink, screentones, speed lines, no watermark.'
+    : 'An original Japanese manga character, full body, black ink line art with screentone shading, plain white background, no text, no watermark.'
+  return `${what}\nRequest: ${request}\nNotes:\n${script.slice(0, 3000)}\nStyle rules, these override everything above: ${STYLE}`
 }
 
 export type Turn = { role: 'user' | 'assistant'; content: string }

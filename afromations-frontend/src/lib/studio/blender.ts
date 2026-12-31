@@ -17,7 +17,12 @@ name (letters only), skin, hair_color, eyes, outfit_color, accent (all "#rrggbb"
 ears (${EARS.join('|')}), hair (${HAIR.join('|')}), outfit (${OUTFITS.join('|')}), prop (${PROPS.join('|')}), hood (true|false), tail (true|false).`
 
 const pick = <T extends string>(value: unknown, options: readonly T[], fallback: T): T => options.includes(value as T) ? (value as T) : fallback
-const hex = (value: unknown, fallback: string) => typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback
+// Manga is black and white, so every color the model picks becomes its gray.
+export const gray = (color: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+  return `#${Math.round(0.299 * r + 0.587 * g + 0.114 * b).toString(16).padStart(2, '0').repeat(3)}`
+}
+const hex = (value: unknown, fallback: string) => gray(typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback)
 
 export function parseLook(text: string): Look | null {
   const match = text.match(/```(?:json)?\s*\n([\s\S]*?)```/)
@@ -68,10 +73,10 @@ hair = mat("Hair", LOOK["hair_color"])
 iris = mat("Iris", LOOK["eyes"], rough=0.3)
 cloth = mat("Outfit", LOOK["outfit_color"])
 accent = mat("Accent", LOOK["accent"])
-white = mat("White", "#fbf8f2")
-dark = mat("Dark", "#171217", rough=0.3)
-pink = mat("Blush", "#e8848a")
-wood = mat("Wood", "#6b4428")
+white = mat("White", "#f8f8f8")
+dark = mat("Dark", "#141414", rough=0.3)
+pink = mat("Blush", "#a3a3a3")
+wood = mat("Wood", "#4c4c4c")
 
 def finish(o, name, m, smooth=True):
     o.name = name
@@ -212,13 +217,13 @@ if prop in ("lantern_staff", "orb_staff"):
     else:
         rod("Hook", (1.37, -0.3, 2.42), (1.75, -0.3, 2.42), 0.045, wood)
         rod("Chain", (1.72, -0.3, 2.42), (1.72, -0.3, 2.17), 0.02, dark)
-        ball("Flame", (1.72, -0.3, 1.93), (0.19, 0.19, 0.23), mat("Flame", "#ffc34d", glow=3.0))
+        ball("Flame", (1.72, -0.3, 1.93), (0.19, 0.19, 0.23), mat("Flame", "#c7c7c7", glow=3.0))
         cone("LanternTop", (1.72, -0.3, 2.19), 0.27, 0.04, 0.16, dark)
         cone("LanternBase", (1.72, -0.3, 1.68), 0.2, 0.2, 0.08, dark)
 elif prop == "sword":
     rod("Grip", (0.93, -0.33, 0.65), (0.99, -0.33, 1.02), 0.06, wood)
     rod("Guard", (0.8, -0.33, 1.06), (1.2, -0.33, 1.0), 0.055, accent)
-    rod("Blade", (1.0, -0.33, 1.05), (1.33, -0.33, 2.4), 0.07, mat("Steel", "#cfd6e0", rough=0.25))
+    rod("Blade", (1.0, -0.33, 1.05), (1.33, -0.33, 2.4), 0.07, mat("Steel", "#d5d5d5", rough=0.25))
 elif prop == "book":
     bpy.ops.mesh.primitive_cube_add(location=(0.95, -0.5, 0.95), rotation=(0, 0.2, 0.25))
     book = finish(bpy.context.object, "Book", accent, smooth=False)
@@ -239,7 +244,7 @@ for name, energy, rot in (("Key", 2.6, (48, 0, -30)), ("Fill", 1.1, (65, 0, 50))
 world = scene.world or bpy.data.worlds.new("World")
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.32, 0.3, 0.36, 1)
+world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.82, 0.82, 0.82, 1)
 scene.view_settings.view_transform = "Standard"
 
 # Without opening Blender:  blender -b -P hana-character.py -- --render character.png --glb character.glb
@@ -268,7 +273,7 @@ def cel(m):
     dot.inputs[1].default_value = LIGHT
     ramp.color_ramp.interpolation = "CONSTANT"
     first = ramp.color_ramp.elements[0]
-    first.position, first.color = 0.0, (c[0] * 0.5, c[1] * 0.45, c[2] * 0.65, 1)
+    first.position, first.color = 0.0, (c[0] * 0.45, c[1] * 0.45, c[2] * 0.45, 1)
     lit = ramp.color_ramp.elements[1]
     lit.position, lit.color = 0.32, (c[0], c[1], c[2], 1)
     glow, out = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeOutputMaterial")
@@ -287,7 +292,7 @@ n, l = ink.node_tree.nodes, ink.node_tree.links
 n.clear()
 geo, mix = n.new("ShaderNodeNewGeometry"), n.new("ShaderNodeMixShader")
 line, clear, out = n.new("ShaderNodeEmission"), n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeOutputMaterial")
-line.inputs["Color"].default_value = (0.012, 0.006, 0.012, 1)
+line.inputs["Color"].default_value = (0.006, 0.006, 0.006, 1)
 l.new(geo.outputs["Backfacing"], mix.inputs["Fac"])
 l.new(line.outputs["Emission"], mix.inputs[1])
 l.new(clear.outputs["BSDF"], mix.inputs[2])

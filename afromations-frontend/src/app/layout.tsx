@@ -11,12 +11,12 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'Hana by AFROMATIONS | Make anime characters and manga pages',
-  description: 'Tell Hana what you want. She writes and draws anime characters and manga pages on your own AI account.',
+  title: 'Hana by AFROMATIONS | Make Japanese manga characters and pages',
+  description: 'Tell Hana what you want. She writes and draws Japanese manga characters and pages on your own AI account.',
   keywords: [
     'AFROMATIONS',
-    'anime studio',
-    'animation studio',
+    'manga studio',
+    'Japanese manga',
     'original IP',
     'manga',
     'artist collaboration',
@@ -25,13 +25,13 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Hana by AFROMATIONS',
-    description: 'Make anime characters and manga pages.',
+    description: 'Make Japanese manga characters and pages.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
     title: 'Hana by AFROMATIONS',
-    description: 'Make anime characters and manga pages.',
+    description: 'Make Japanese manga characters and pages.',
   },
 }
 
