@@ -1,6 +1,7 @@
 'use client'
 
 import { Reply } from './reply'
+import { PLAN_FULL, PLAN_TOP } from '@/lib/studio/example-plan'
 import { Navbar } from '@/components/navbar'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
@@ -15,8 +16,9 @@ import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/
 type Message = Turn & { id: number; image?: string; error?: boolean }
 
 const EXAMPLES = [
-  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 640, height: 954, max: '' },
-  { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier in a rain cape', width: 293, height: 439, max: 'max-w-[293px]' },
+  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 640, height: 954, max: '', note: '', file: '' },
+  { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier in the rain', width: 848, height: 1264, max: '', note: '', file: '' },
+  { label: 'A 3D script', asked: 'A chibi fox mage with a big hood and a lantern staff.', src: '/examples/kitsune.jpg', alt: 'The fox mage from the script, rendered in Blender', width: 900, height: 900, max: '', note: 'This is the script after we ran it in Blender, a free 3D app.', file: '/examples/kitsune.py' },
 ]
 
 // A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
@@ -51,6 +53,7 @@ export function StudioChat() {
   const [imageModel, setImageModel] = useState(DEFAULT_IMAGE_MODEL)
   const zoomRef = useRef<HTMLDialogElement>(null)
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null)
+  const [whole, setWhole] = useState(false)
   useEffect(() => {
     if (zoom) zoomRef.current?.showModal()
   }, [zoom])
@@ -174,10 +177,18 @@ export function StudioChat() {
   return (
     <div className="flex min-h-[100svh] flex-col bg-(--af-black) text-(--af-cream)">
       {zoom && (
-        <dialog ref={zoomRef} onClose={() => setZoom(null)} className="m-auto max-h-[100svh] w-full max-w-3xl overflow-auto bg-(--af-black) p-3 text-(--af-cream) backdrop:bg-black/90">
-          <button type="button" onClick={() => zoomRef.current?.close()} className="mb-2 ml-auto block min-h-11 rounded-full border border-white/25 px-5 text-sm font-semibold">Close</button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={zoom.src} alt={zoom.alt} className="h-auto w-full" />
+        <dialog ref={zoomRef} onClose={() => setZoom(null)} className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-(--af-black) p-0 text-(--af-cream)">
+          <div className="flex h-full flex-col">
+            <div className="flex items-center justify-between gap-3 px-3 py-2">
+              <p className="text-sm text-(--af-grey-light)">{whole ? 'Tap the picture to zoom in.' : 'Drag to look around. Tap to see all of it.'}</p>
+              <button type="button" onClick={() => zoomRef.current?.close()} className="min-h-11 rounded-full border border-white/25 px-5 text-sm font-semibold">Close</button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={zoom.src} alt={zoom.alt} onClick={() => setWhole((v) => !v)}
+                className={whole ? 'h-full w-full cursor-zoom-in object-contain' : 'w-[250%] max-w-none cursor-zoom-out sm:mx-auto sm:w-full sm:max-w-3xl'} />
+            </div>
+          </div>
         </dialog>
       )}
 
@@ -244,12 +255,26 @@ export function StudioChat() {
               {EXAMPLES.map((e) => (
                 <figure key={e.src} className="rounded-2xl border border-white/15 p-3">
                   <figcaption className="text-sm"><span className="font-semibold">{e.label}.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;{e.asked}&rdquo;</figcaption>
-                  <button type="button" onClick={() => setZoom(e)} aria-label={`Enlarge: ${e.alt}`} className="mt-2 block w-full cursor-zoom-in">
+                  <button type="button" onClick={() => { setWhole(false); setZoom(e) }} aria-label={`Enlarge: ${e.alt}`} className="mt-2 block w-full cursor-zoom-in">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={e.src} alt={e.alt} width={e.width} height={e.height} className={`mx-auto h-auto w-full rounded-lg ${e.max}`} />
                   </button>
+                  {e.note && <p className="mt-2 text-sm text-(--af-grey-light)">{e.note}</p>}
+                  {e.file && <a href={e.file} download className="mt-2 inline-flex min-h-11 items-center rounded-full border border-white/25 px-4 text-sm font-semibold">Download this script</a>}
                 </figure>
               ))}
+              <figure className="rounded-2xl border border-white/15 p-3">
+                <figcaption className="text-sm"><span className="font-semibold">A short video plan.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;A boxer walks to the ring while the city watches on screens.&rdquo;</figcaption>
+                <ol className="mt-2 space-y-2 text-sm leading-6">
+                  {PLAN_TOP.map(([n, time, action]) => (
+                    <li key={n}><span className="font-semibold">Shot {n}, {time}.</span> {action}</li>
+                  ))}
+                </ol>
+                <details className="mt-2 text-sm leading-6">
+                  <summary className="min-h-11 cursor-pointer py-2 font-semibold">Read the whole plan</summary>
+                  <Reply text={PLAN_FULL} />
+                </details>
+              </figure>
             </div>
             <details className="mt-6 border-t border-white/10 pt-2">
               <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold">About Hana <span lang="ja" className="text-(--af-red)">花</span></summary>

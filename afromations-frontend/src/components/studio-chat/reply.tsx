@@ -1,6 +1,7 @@
 // Small, safe formatting for Hana's replies. Text only, never raw HTML.
 const inline = (text: string) =>
-  text.split(/(\*\*.+?\*\*|\*[^*\n]+\*)/).map((part, i) => {
+  text.split(/(`[^`\n]+`|\*\*.+?\*\*|\*[^*\n]+\*)/).map((part, i) => {
+    if (part.length > 2 && part.startsWith('`') && part.endsWith('`')) return <code key={i}>{part.slice(1, -1)}</code>
     if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{inline(part.slice(2, -2))}</strong>
     if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) return <em key={i}>{part.slice(1, -1)}</em>
     return part
