@@ -45,7 +45,7 @@ interface FormState {
 }
 
 const INITIAL: FormState = {
-  path: 'artist',
+  path: 'project',
   name: '',
   email: '',
   age21Confirmed: false,
@@ -109,7 +109,7 @@ export function ApplicationForm() {
       return
     }
     if (!form.consent) {
-      setErrorMsg('Please accept the application consent to continue.')
+      setErrorMsg('Please tick the box that lets us save and contact you.')
       return
     }
 
@@ -154,118 +154,7 @@ export function ApplicationForm() {
     )
   }
 
-  return (
-    <form onSubmit={submit} className="space-y-8" noValidate>
-        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-          <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} /></label>
-        </div>
-      <fieldset>
-        <legend className="text-xs font-semibold tracking-wide text-(--af-grey-light)">How do you want to work with us?</legend>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => setForm((current) => ({ ...current, path: 'artist' }))}
-            className={`min-h-24 border p-4 text-left transition-colors ${
-              form.path === 'artist'
-                ? 'border-(--af-gold) bg-(--af-gold)/10'
-                : 'border-white/10 bg-white/5 hover:border-white/25'
-            }`}
-            aria-pressed={form.path === 'artist'}
-          >
-            <span className="block text-sm font-semibold">Join the Founding Artist Circle</span>
-            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">No roster fee. Paid or revenue-share projects are agreed case by case.</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setForm((current) => ({ ...current, path: 'project' }))}
-            className={`min-h-24 border p-4 text-left transition-colors ${
-              form.path === 'project'
-                ? 'border-(--af-red) bg-(--af-red)/10'
-                : 'border-white/10 bg-white/5 hover:border-white/25'
-            }`}
-            aria-pressed={form.path === 'project'}
-          >
-            <span className="block text-sm font-semibold">I Have a Project</span>
-            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Art, animation, mural, event or story work. Tell us what you need.</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setForm((current) => ({ ...current, path: 'hana' }))}
-            className={`min-h-24 border p-4 text-left transition-colors ${
-              form.path === 'hana'
-                ? 'border-(--af-red) bg-(--af-red)/10'
-                : 'border-white/10 bg-white/5 hover:border-white/25'
-            }`}
-            aria-pressed={form.path === 'hana'}
-          >
-            <span className="block text-sm font-semibold">Hana for your own work</span>
-            <span className="mt-2 block text-xs leading-relaxed text-(--af-grey-light)">Hana is on the home page and runs on your own AI account. Ask us here if you want help.</span>
-          </button>
-        </div>
-      </fieldset>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-2 block text-xs text-(--af-grey-light)">Name or studio name *</span>
-          <input
-            type="text"
-            required
-            value={form.name}
-            onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-            className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-            placeholder="Your name or shop"
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-xs text-(--af-grey-light)">Email *</span>
-          <input
-            type="email"
-            required
-            value={form.email}
-            onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-            className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-            placeholder="you@example.com"
-          />
-        </label>
-      </div>
-
-      <label className="block">
-        <span className="mb-2 block text-xs text-(--af-grey-light)">City and studio / shop</span>
-        <input
-          type="text"
-          value={form.cityAndShop}
-          onChange={(event) => setForm((current) => ({ ...current, cityAndShop: event.target.value }))}
-          className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-          placeholder="City, studio or shop"
-        />
-      </label>
-
-      {form.path === 'artist' && (
-      <fieldset>
-        <legend className="text-xs text-(--af-grey-light)">Artist type * — select all that apply</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {ARTIST_TYPES.map((type) => {
-            const selected = form.artistType.includes(type)
-            return (
-              <button
-                key={type}
-                type="button"
-                onClick={() => toggleArray('artistType', type)}
-                className={`rounded-full border px-4 py-2 text-xs transition-colors ${
-                  selected
-                    ? 'border-(--af-red) bg-(--af-red) text-(--af-cream)'
-                    : 'border-white/15 text-(--af-grey-light) hover:border-white/35'
-                }`}
-                aria-pressed={selected}
-              >
-                {type}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
-      )}
-
+  const extras = (<>
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-xs text-(--af-grey-light)">Portfolio or booking URL</span>
@@ -359,6 +248,91 @@ export function ApplicationForm() {
       </fieldset>
       )}
 
+  </>)
+
+  return (
+    <form onSubmit={submit} className="space-y-8" noValidate>
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} /></label>
+        </div>
+      <nav aria-label="What are you here for?" className="grid grid-cols-2 gap-2">
+        {([['project', 'I need work done'], ['artist', 'I am an artist']] as const).map(([path, label]) => (
+          <a key={path} href={`/apply?path=${path}`} aria-current={form.path === path ? 'page' : undefined}
+            className={`flex min-h-12 items-center justify-center rounded-full border px-3 text-sm font-semibold ${form.path === path ? 'border-(--af-red) bg-(--af-red)/15' : 'border-white/20 text-(--af-grey-light)'}`}>
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-2 block text-xs text-(--af-grey-light)">Name or studio name *</span>
+          <input
+            type="text"
+            required
+            value={form.name}
+            onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+            className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
+            placeholder="Your name or shop"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-2 block text-xs text-(--af-grey-light)">Email *</span>
+          <input
+            type="email"
+            required
+            value={form.email}
+            onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
+            className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
+            placeholder="you@example.com"
+          />
+        </label>
+      </div>
+
+      <label className="block">
+        <span className="mb-2 block text-xs text-(--af-grey-light)">City and studio / shop</span>
+        <input
+          type="text"
+          value={form.cityAndShop}
+          onChange={(event) => setForm((current) => ({ ...current, cityAndShop: event.target.value }))}
+          className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
+          placeholder="City, studio or shop"
+        />
+      </label>
+
+      {form.path === 'artist' && (
+      <fieldset>
+        <legend className="text-xs text-(--af-grey-light)">Artist type * — select all that apply</legend>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {ARTIST_TYPES.map((type) => {
+            const selected = form.artistType.includes(type)
+            return (
+              <button
+                key={type}
+                type="button"
+                onClick={() => toggleArray('artistType', type)}
+                className={`rounded-full border px-4 py-2 text-xs transition-colors ${
+                  selected
+                    ? 'border-(--af-red) bg-(--af-red) text-(--af-cream)'
+                    : 'border-white/15 text-(--af-grey-light) hover:border-white/35'
+                }`}
+                aria-pressed={selected}
+              >
+                {type}
+              </button>
+            )
+          })}
+        </div>
+      </fieldset>
+      )}
+
+      {form.path === 'project' ? extras : (
+        <details className="border border-white/10 p-4">
+          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Tell us more (optional)</summary>
+          <div className="mt-4 space-y-8">{extras}</div>
+        </details>
+      )}
+
       <div className="space-y-3 border border-white/10 bg-white/5 p-5">
         {form.path !== 'project' && (
           <>
@@ -392,7 +366,7 @@ export function ApplicationForm() {
             className="mt-1 accent-(--af-red)"
           />
           <span className="text-sm text-(--af-grey-light)">
-            I consent to AFROMATIONS storing this application and contacting me about it. This application does not transfer rights, create a contract, or guarantee acceptance. *
+            AFROMATIONS may save this and contact me about it. Sending it does not give away any rights, make a contract or promise a yes. *
           </span>
         </label>
       </div>
@@ -411,15 +385,12 @@ export function ApplicationForm() {
         {status === 'submitting'
           ? 'Submitting…'
           : form.path === 'artist'
-            ? 'Submit Artist Application'
+            ? 'Send my work'
             : form.path === 'project'
-              ? 'Send Project Request'
+              ? 'Send my project'
               : 'Send question'}
       </button>
 
-      <p className="text-center text-[10px] leading-relaxed text-(--af-grey-light)">
-        We review applications personally. No work is licensed, generated from, published, or sold through this application alone.
-      </p>
     </form>
   )
 }

@@ -1,8 +1,8 @@
 const footerLinks = [
   { label: 'Hana', href: '/' },
   { label: 'DUAL', href: '/dual' },
-  { label: 'Artists', href: '/apply?path=artist' },
-  { label: 'Community', href: '/community' },
+  { label: 'Hire the studio', href: '/apply?path=project' },
+  { label: 'Join as an artist', href: '/apply?path=artist' },
 ]
 
 export function Footer() {
@@ -13,7 +13,7 @@ export function Footer() {
           <div>
             <a href="/" className="text-sm font-bold tracking-[0.16em] text-(--af-cream)">AFROMATIONS</a>
             <div className="mt-3 max-w-md text-xs leading-6 text-(--af-grey-light)">
-              Anime art from Seattle.
+              AFROMATIONS is an anime studio in Seattle. Hana is our AI artist.
             </div>
           </div>
 

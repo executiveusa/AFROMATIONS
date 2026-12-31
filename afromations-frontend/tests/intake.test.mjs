@@ -47,3 +47,10 @@ test('a 3D look is checked before it reaches the Blender script', async () => {
   assert.ok(blenderScript(look).includes('import bpy'))
   assert.equal(parseLook('no look here'), null)
 })
+test('a typed request to make something draws like a starter, ordinary talk does not', () => {
+  for (const s of hana.STARTERS) assert.equal(hana.kindFromText(s.prompt), s.kind)
+  assert.equal(hana.kindFromText('Draw me a character who is very short'), 'character')
+  assert.equal(hana.kindFromText('please make a manga page about rain'), 'manga')
+  assert.equal(hana.kindFromText('who are you?'), 'chat')
+  assert.equal(hana.kindFromText('I like my manga character'), 'chat')
+})

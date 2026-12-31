@@ -4,7 +4,7 @@ import { Reply } from './reply'
 import { HANA } from '@/lib/studio/canon'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
-  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, KeyRejected, askHana, drawImage, imagePrompt, wantsImage,
+  DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, KeyRejected, askHana, drawImage, imagePrompt, kindFromText, wantsImage,
   type Kind, type Turn,
 } from '@/lib/studio/hana'
 import { blenderScript, parseLook } from '@/lib/studio/blender'
@@ -108,7 +108,7 @@ export function StudioChat() {
   }
 
   const send = async (text: string, picked?: Kind) => {
-    const kind = picked ?? readPending()?.kind ?? 'chat'
+    const kind = picked ?? readPending()?.kind ?? kindFromText(text)
     const request = text.trim()
     if (!request || busy) return
     if (!key) {
@@ -162,16 +162,27 @@ export function StudioChat() {
           <img src="/hana/face.jpg" alt="" width={36} height={36} className="h-9 w-9 rounded-full" />
           HANA <span className="font-normal tracking-normal text-(--af-grey-light) max-[419px]:hidden">by AFROMATIONS</span>
         </p>
-        <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 whitespace-nowrap rounded-full border border-white/20 px-4 text-sm font-semibold">
-          {key ? 'Your AI: connected' : 'Connect your AI'}
-        </button>
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 whitespace-nowrap rounded-full border border-white/20 px-4 text-sm font-semibold">
+            {key ? 'Your AI: connected' : 'Connect your AI'}
+          </button>
+          <details className="relative">
+            <summary aria-label="Menu" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center text-xl [&::-webkit-details-marker]:hidden">☰</summary>
+            <nav aria-label="More" className="absolute right-0 top-12 w-56 rounded-2xl border border-white/20 bg-(--af-grey) p-2 shadow-2xl">
+              <a className="block rounded-lg px-3 py-3 text-base" href="/dual">DUAL, our series</a>
+              <a className="block rounded-lg px-3 py-3 text-base" href="/apply?path=project">Hire the studio</a>
+              <a className="block rounded-lg px-3 py-3 text-base" href="/apply?path=artist">Join as an artist</a>
+              <a className="block rounded-lg px-3 py-3 text-sm text-(--af-grey-light)" href="/hana/SKILL.md" download>Hana&apos;s skill file, for developers</a>
+            </nav>
+          </details>
+        </div>
       </header>
 
       {setup && (
         <section aria-label="Connect your AI" className="fixed inset-x-0 bottom-0 z-30 max-h-[85svh] overflow-y-auto rounded-t-3xl border-t border-white/20 bg-(--af-grey) px-4 pb-6 pt-3 shadow-2xl">
           <div className="mx-auto max-w-2xl space-y-4">
             <button type="button" onClick={() => setSetup(false)} className="ml-auto block min-h-11 px-2 text-sm underline underline-offset-4">Close</button>
-            <p className="text-base">Hana uses your own AI account, so you pay your provider and nobody else. Set a spending limit on the key.</p>
+            <p className="text-base">Hana needs an AI account to write and draw. OpenRouter is one: make an account there, add a few dollars of credit, and set a spending limit. You pay OpenRouter, not us.</p>
             <button type="button" onClick={() => startConnect()} className="af-btn-primary min-h-12 w-full rounded-full text-base font-semibold">
               Connect with OpenRouter
             </button>
@@ -194,23 +205,32 @@ export function StudioChat() {
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4">
         {messages.length === 0 ? (
-          <div className="pb-8 pt-3 sm:pt-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hana/hero.jpg" alt="Hana in armor, facing a burning castle" width={1672} height={941} fetchPriority="high" className="h-auto w-full rounded-2xl" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hana/face.jpg" alt="Hana" width={96} height={96} className="relative -mt-12 ml-4 h-24 w-24 rounded-full border-4 border-(--af-black)" />
-            <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.03em]" style={{ fontFamily: 'Sora, sans-serif' }}>What do you want to make?</h1>
-            <p className="mt-2 text-base text-(--af-grey-light)">I&apos;m Hana, an open source anime agent.</p>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="pb-8 pt-5 sm:pt-8">
+            <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl" style={{ fontFamily: 'Sora, sans-serif' }}>Make anime characters and manga pages.</h1>
+            <p className="mt-2 text-base text-(--af-grey-light)">Tell Hana, our AI artist, what you want. She writes it and draws it, right on your phone.</p>
+            <ul className="mt-4 grid grid-cols-2 gap-2">
               {STARTERS.map((s) => (
                 <li key={s.kind}>
-                  <button type="button" onClick={() => send(s.prompt, s.kind)} className="min-h-24 w-full rounded-2xl border border-white/15 p-4 text-left hover:border-white/50">
-                    <span className="block text-base font-semibold">{s.title}</span>
-                    <span className="mt-1 block text-sm text-(--af-grey-light)">{s.needs}</span>
+                  <button type="button" onClick={() => send(s.prompt, s.kind)} className="h-full min-h-24 w-full rounded-2xl border border-white/25 p-3 text-left hover:border-white/60">
+                    <span className="block text-base font-semibold leading-snug">{s.title}</span>
+                    <span className="mt-1 block text-sm leading-snug text-(--af-grey-light)">{s.needs}</span>
                   </button>
                 </li>
               ))}
             </ul>
+            <p className="mt-3 text-sm text-(--af-grey-light)">We don&apos;t charge for Hana. You connect your own AI account and pay it directly. In our test, one character and one manga page cost about 5 cents.</p>
+            <h2 className="mt-6 text-lg font-bold">What Hana made in our test</h2>
+            <div className="mt-3 grid grid-cols-2 items-start gap-2">
+              {[['character', 'A character', 293, 439], ['manga', 'A manga page', 640, 954]].map(([file, label, w, h]) => (
+                <figure key={file}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/examples/${file}.jpg`} alt={`${label} made by Hana`} width={Number(w)} height={Number(h)} className="h-auto w-full rounded-xl" />
+                  <figcaption className="mt-1 text-sm text-(--af-grey-light)">{label}</figcaption>
+                </figure>
+              ))}
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hana/hero.jpg" alt="Hana in armor, facing a burning castle" width={1672} height={941} loading="lazy" className="mt-6 h-auto w-full rounded-2xl brightness-125" />
             <details className="mt-6 border-t border-white/10 pt-2">
               <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold">About Hana <span lang="ja" className="text-(--af-red)">花</span></summary>
               <p className="mt-2 text-sm text-(--af-grey-light)">{HANA.title}</p>
@@ -289,6 +309,13 @@ export function StudioChat() {
       </main>
 
       <footer className="sticky bottom-0 bg-(--af-black) px-4 pb-3 pt-2">
+        {messages.length > 0 && (
+          <div className="mx-auto mb-2 flex max-w-2xl gap-2 overflow-x-auto" aria-label="Make something else">
+            {STARTERS.map((s) => (
+              <button key={s.kind} type="button" disabled={!!busy} onClick={() => send(s.prompt, s.kind)} className="min-h-11 shrink-0 rounded-full border border-white/20 px-4 text-sm disabled:opacity-50">{s.title}</button>
+            ))}
+          </div>
+        )}
         <form className="mx-auto flex max-w-2xl items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
           <textarea value={draft} onChange={(e) => {
               const text = e.target.value
@@ -301,12 +328,6 @@ export function StudioChat() {
             className="min-h-12 max-h-40 min-w-0 flex-1 resize-none rounded-3xl border border-white/20 bg-white/5 px-5 py-3 text-base focus:border-white/60 focus:outline-none" />
           <button type="submit" disabled={!!busy} className="af-btn-primary min-h-12 rounded-full px-6 text-base font-semibold disabled:opacity-50">Send</button>
         </form>
-        <nav aria-label="More" className="mx-auto mt-2 flex max-w-2xl flex-wrap gap-x-4 text-sm text-(--af-grey-light)">
-          <a className="py-2" href="/dual">DUAL</a>
-          <a className="py-2" href="/apply?path=project">Hire the studio</a>
-          <a className="py-2" href="/apply?path=artist">Join as an artist</a>
-          <a className="py-2" href="/hana/SKILL.md" download>Use Hana in your agent</a>
-        </nav>
       </footer>
     </div>
   )

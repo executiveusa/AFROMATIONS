@@ -11,8 +11,8 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: 'AFROMATIONS | Anime art from Seattle',
-  description: 'Characters, murals and animation. Tell Hana what you need.',
+  title: 'Hana by AFROMATIONS | Make anime characters and manga pages',
+  description: 'Tell Hana what you want. She writes and draws anime characters and manga pages on your own AI account.',
   keywords: [
     'AFROMATIONS',
     'anime studio',
@@ -24,14 +24,14 @@ export const metadata: Metadata = {
     'community art',
   ],
   openGraph: {
-    title: 'AFROMATIONS',
-    description: 'Anime art from Seattle.',
+    title: 'Hana by AFROMATIONS',
+    description: 'Make anime characters and manga pages.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'AFROMATIONS',
-    description: 'Anime art from Seattle.',
+    title: 'Hana by AFROMATIONS',
+    description: 'Make anime characters and manga pages.',
   },
 }
 

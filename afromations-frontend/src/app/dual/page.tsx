@@ -28,6 +28,7 @@ export default function DualPage() {
             <p className="mt-7 max-w-2xl text-base leading-8 text-(--af-grey-light) sm:text-lg">
               Our original anime series. Seattle, 2056, where it never stops raining.
             </p>
+            <a href="/apply?path=project" className="af-btn-primary mt-6 inline-flex min-h-12 items-center rounded-full px-7 text-base font-semibold">Ask us about DUAL</a>
           </div>
         </div>
       </section>

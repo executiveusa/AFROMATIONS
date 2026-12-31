@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 
 const LINKS = [
   { label: 'DUAL', href: '/dual' },
-  { label: 'Artists', href: '/apply?path=artist' },
+  { label: 'Hire the studio', href: '/apply?path=project' },
+  { label: 'Join as an artist', href: '/apply?path=artist' },
 ]
 
 export function Navbar() {

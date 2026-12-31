@@ -10,10 +10,10 @@ export const DEFAULT_IMAGE_MODEL = 'google/gemini-nano-banana-2.1'
 export type Kind = 'chat' | 'character' | 'manga' | 'model3d' | 'short'
 
 export const STARTERS: { kind: Kind; title: string; prompt: string; needs: string }[] = [
-  { kind: 'character', title: 'Create a character', needs: 'Picture and character sheet', prompt: 'Create an animated character: a young courier from a rainy future Seattle who can hear machines.' },
-  { kind: 'manga', title: 'Create a manga', needs: 'Script and a first page', prompt: 'Create a manga: page one of a story about a girl who finds a talking paintbrush.' },
-  { kind: 'model3d', title: 'Create a 3D character', needs: 'A Blender script you run', prompt: 'Create a 3D character: a chibi fox mage with a big hood and a lantern staff.' },
-  { kind: 'short', title: 'Create an anime short', needs: 'Shot list for a 30 second short', prompt: 'Create an anime short: a boxer walks to the ring while the city watches on screens.' },
+  { kind: 'character', title: 'Make a character', needs: 'A picture and who they are', prompt: 'Create an animated character: a young courier from a rainy future Seattle who can hear machines.' },
+  { kind: 'manga', title: 'Make a manga page', needs: 'A script and one drawn page', prompt: 'Create a manga: page one of a story about a girl who finds a talking paintbrush.' },
+  { kind: 'model3d', title: 'Make a 3D character', needs: 'A file for Blender, a free 3D app', prompt: 'Create a 3D character: a chibi fox mage with a big hood and a lantern staff.' },
+  { kind: 'short', title: 'Plan a short video', needs: 'A shot by shot list, not a video yet', prompt: 'Create an anime short: a boxer walks to the ring while the city watches on screens.' },
 ]
 
 export const SYSTEM = `You are Hana, the open source anime agent from AFROMATIONS. You help creators make their own original characters, manga, 3D characters and anime shorts.
@@ -32,6 +32,17 @@ const TASKS: Record<Kind, string> = {
   manga: 'Write page one as 4 to 6 numbered panels (right to left reading). For each: shot, action, dialogue.',
   model3d: LOOK_TASK,
   short: 'Write a 30 second shot list: shot number, seconds, framing, action, camera move, sound. Then the three character or background pictures to make first.',
+}
+
+// A typed request like "draw me a character" should work the same as its starter button.
+// Only a clear ask to make something counts, because a picture costs the creator money.
+export function kindFromText(text: string): Kind {
+  if (!/^\s*(please\s+|can you\s+|could you\s+)?(make|create|draw|design|plan|write)\b/i.test(text)) return 'chat'
+  if (/\b3d\b|blender/i.test(text)) return 'model3d'
+  if (/\b(anime short|short (video|film)|video|animation|shot list)\b/i.test(text)) return 'short'
+  if (/\b(manga|comic)\b/i.test(text)) return 'manga'
+  if (/\bcharacter\b/i.test(text)) return 'character'
+  return 'chat'
 }
 
 export const wantsImage = (kind: Kind) => kind === 'character' || kind === 'manga'
