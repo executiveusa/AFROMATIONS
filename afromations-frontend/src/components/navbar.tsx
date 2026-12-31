@@ -1,15 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import type React from 'react'
 import { cn } from '@/lib/utils'
 
 const LINKS = [
-  { label: 'DUAL', href: '/dual' },
   { label: 'Hire the studio', href: '/apply?path=project' },
   { label: 'Join as an artist', href: '/apply?path=artist' },
 ]
 
-export function Navbar() {
+export function Navbar({ action }: { action?: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -36,8 +36,10 @@ export function Navbar() {
         )}
         aria-label="Primary navigation"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <a href="/" className="text-sm font-extrabold tracking-[0.16em] text-(--af-cream)" aria-label="AFROMATIONS home">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+          <a href="/" className="flex items-center gap-2 text-[13px] font-extrabold tracking-[0.06em] text-(--af-cream)" aria-label="AFROMATIONS home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hana/face.jpg" alt="" width={36} height={36} className="h-9 w-9 rounded-full" />
             AFROMATIONS
           </a>
 
@@ -47,15 +49,11 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
-            <a href="/" className="af-btn-primary rounded-full px-5 py-2 text-xs font-semibold">
-              Talk to Hana
-            </a>
+            {action ?? <a href="/" className="af-btn-primary rounded-full px-5 py-2 text-xs font-semibold">Talk to Hana</a>}
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
-          <a href="/" onClick={() => setOpen(false)} className="af-btn-primary flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">
-            Talk to Hana
-          </a>
+          {action ?? <a href="/" onClick={() => setOpen(false)} className="af-btn-primary flex min-h-11 items-center rounded-full px-4 text-sm font-semibold">Talk to Hana</a>}
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}

@@ -1,7 +1,7 @@
 'use client'
 
 import { Reply } from './reply'
-import { HANA } from '@/lib/studio/canon'
+import { Navbar } from '@/components/navbar'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
   DEFAULT_IMAGE_MODEL, DEFAULT_TEXT_MODEL, STARTERS, KeyRejected, askHana, drawImage, imagePrompt, kindFromText, wantsImage,
@@ -16,14 +16,14 @@ type Message = Turn & { id: number; image?: string; error?: boolean }
 
 // A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
 const PENDING = 'hana.pending'
-const readPending = (): { text: string; kind: Kind } | null => {
+const readPending = (): { text: string; kind: Kind; starter: boolean } | null => {
   try {
     return JSON.parse(sessionStorage.getItem(PENDING) ?? 'null')
   } catch {
     return null
   }
 }
-const holdRequest = (text: string, kind: Kind) => sessionStorage.setItem(PENDING, JSON.stringify({ text, kind }))
+const holdRequest = (text: string, kind: Kind, starter = false) => sessionStorage.setItem(PENDING, JSON.stringify({ text, kind, starter }))
 const dropRequest = () => sessionStorage.removeItem(PENDING)
 
 const download = (name: string, href: string) => {
@@ -44,18 +44,21 @@ export function StudioChat() {
   const [notice, setNotice] = useState('')
   const [textModel, setTextModel] = useState(DEFAULT_TEXT_MODEL)
   const [imageModel, setImageModel] = useState(DEFAULT_IMAGE_MODEL)
+  const [picked, setPicked] = useState<Kind | null>(null)
+  const pick = STARTERS.find((s) => s.kind === picked)
   const end = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
 
   useEffect(() => {
     setKey(readKey())
     const held = readPending()
-    if (held) setDraft(held.text)
+    if (held?.starter) setPicked(held.kind)
+    else if (held) setDraft(held.text)
     finishConnect()
       .then((connected) => {
         if (connected) {
           setKey(readKey())
-          setNotice(held ? 'Connected. Press Send to start.' : 'Connected. Pick a starter or type what you want to make.')
+          setNotice(held?.starter ? 'Connected. Tap Start below.' : held ? 'Connected. Press Send to start.' : 'Connected. Pick a starter or type what you want to make.')
         }
       })
       .catch((e: Error) => setNotice(e.message))
@@ -88,6 +91,7 @@ export function StudioChat() {
     if (!window.confirm('Start a new chat? This removes the saved chat and pictures from this device.')) return
     clearChat().catch(() => {})
     dropRequest()
+    setPicked(null)
     setMessages([])
     setVideo(null)
   }
@@ -107,18 +111,20 @@ export function StudioChat() {
     }
   }
 
-  const send = async (text: string, picked?: Kind) => {
-    const kind = picked ?? readPending()?.kind ?? kindFromText(text)
+  const send = async (text: string, starter?: Kind) => {
     const request = text.trim()
+    const kind = starter ?? kindFromText(request)
     if (!request || busy) return
     if (!key) {
-      holdRequest(request, kind)
-      setDraft(request)
+      holdRequest(request, kind, !!starter)
+      setPicked(starter ?? null)
+      if (!starter) setDraft(request)
       setSetup(true)
       return
     }
     dropRequest()
-    setDraft('')
+    setPicked(null)
+    if (!starter) setDraft('')
     setNotice('')
     add({ role: 'user', content: request })
     const history: Turn[] = [...messages.filter((m) => !m.error).map(({ role, content }) => ({ role, content })), { role: 'user', content: request }]
@@ -136,8 +142,9 @@ export function StudioChat() {
         forgetKey()
         setKey('')
         setSetup(true)
-        holdRequest(request, kind)
-        setDraft(request)
+        holdRequest(request, kind, !!starter)
+        setPicked(starter ?? null)
+        if (!starter) setDraft(request)
       }
       add({ role: 'assistant', content: (e as Error).message, error: true })
     } finally {
@@ -156,33 +163,28 @@ export function StudioChat() {
 
   return (
     <div className="flex min-h-[100svh] flex-col bg-(--af-black) text-(--af-cream)">
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-white/10 bg-(--af-black) px-4 py-2">
-        <p className="flex items-center gap-2 text-sm font-extrabold tracking-[0.14em]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hana/face.jpg" alt="" width={36} height={36} className="h-9 w-9 rounded-full" />
-          HANA <span className="font-normal tracking-normal text-(--af-grey-light) max-[419px]:hidden">by AFROMATIONS</span>
-        </p>
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 whitespace-nowrap rounded-full border border-white/20 px-4 text-sm font-semibold">
-            {key ? 'Your AI: connected' : 'Connect your AI'}
-          </button>
-          <details className="relative">
-            <summary aria-label="Menu" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center text-xl [&::-webkit-details-marker]:hidden">☰</summary>
-            <nav aria-label="More" className="absolute right-0 top-12 w-56 rounded-2xl border border-white/20 bg-(--af-grey) p-2 shadow-2xl">
-              <a className="block rounded-lg px-3 py-3 text-base" href="/dual">DUAL, our series</a>
-              <a className="block rounded-lg px-3 py-3 text-base" href="/apply?path=project">Hire the studio</a>
-              <a className="block rounded-lg px-3 py-3 text-base" href="/apply?path=artist">Join as an artist</a>
-              <a className="block rounded-lg px-3 py-3 text-sm text-(--af-grey-light)" href="/hana/SKILL.md" download>Hana&apos;s skill file, for developers</a>
-            </nav>
-          </details>
-        </div>
-      </header>
+      <Navbar action={
+        <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 whitespace-nowrap rounded-full border border-white/20 px-4 text-sm font-semibold">
+          {key ? 'Your AI: connected' : 'Connect your AI'}
+        </button>
+      } />
 
       {setup && (
         <section aria-label="Connect your AI" className="fixed inset-x-0 bottom-0 z-30 max-h-[85svh] overflow-y-auto rounded-t-3xl border-t border-white/20 bg-(--af-grey) px-4 pb-6 pt-3 shadow-2xl">
           <div className="mx-auto max-w-2xl space-y-4">
             <button type="button" onClick={() => setSetup(false)} className="ml-auto block min-h-11 px-2 text-sm underline underline-offset-4">Close</button>
-            <p className="text-base">Hana needs an AI account to write and draw. OpenRouter is one: make an account there, add a few dollars of credit, and set a spending limit. You pay OpenRouter, not us.</p>
+            {pick && !key && (
+              <div>
+                <h2 className="text-xl font-bold">{pick.title}</h2>
+                <p className="mt-1 text-sm text-(--af-grey-light)">You get: {pick.needs.charAt(0).toLowerCase() + pick.needs.slice(1)}.</p>
+              </div>
+            )}
+            <ol className="list-decimal space-y-1 pl-5 text-base">
+              <li>Make an account at OpenRouter, the AI service Hana uses.</li>
+              <li>Add a few dollars of credit and set a spending limit.</li>
+              <li>Come back here and {pick ? 'tap Start' : 'tell Hana what to make'}.</li>
+            </ol>
+            <p className="text-sm text-(--af-grey-light)">You pay OpenRouter, not us.</p>
             <button type="button" onClick={() => startConnect()} className="af-btn-primary min-h-12 w-full rounded-full text-base font-semibold">
               Connect with OpenRouter
             </button>
@@ -203,49 +205,31 @@ export function StudioChat() {
         </section>
       )}
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-16">
         {messages.length === 0 ? (
-          <div className="pb-8 pt-5 sm:pt-8">
-            <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl" style={{ fontFamily: 'Sora, sans-serif' }}>Make anime characters and manga pages.</h1>
-            <p className="mt-2 text-base text-(--af-grey-light)">Tell Hana, our AI artist, what you want. She writes it and draws it, right on your phone.</p>
-            <ul className="mt-4 grid grid-cols-2 gap-2">
+          <div className="pb-6 pt-4">
+            <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl" style={{ fontFamily: 'Sora, sans-serif' }}>Make anime characters and manga pages.</h1>
+            <figure className="mt-3 rounded-2xl border border-white/15 p-3">
+              <figcaption className="text-sm"><span className="text-(--af-grey-light)">We asked Hana, our AI artist:</span> &ldquo;Page one of a story about a girl who finds a talking paintbrush.&rdquo;</figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/examples/manga.jpg" alt="The manga page Hana drew: a girl finds a paintbrush that talks" width={640} height={954} fetchPriority="high" className="mx-auto mt-2 h-[34svh] w-auto rounded-lg sm:h-[28rem]" />
+            </figure>
+            <ul className="mt-3 grid grid-cols-2 gap-2">
               {STARTERS.map((s) => (
                 <li key={s.kind}>
-                  <button type="button" onClick={() => send(s.prompt, s.kind)} className="h-full min-h-24 w-full rounded-2xl border border-white/25 p-3 text-left hover:border-white/60">
-                    <span className="block text-base font-semibold leading-snug">{s.title}</span>
-                    <span className="mt-1 block text-sm leading-snug text-(--af-grey-light)">{s.needs}</span>
+                  <button type="button" onClick={() => send(s.prompt, s.kind)} className="h-full min-h-14 w-full rounded-2xl border border-white/25 px-3 py-2 text-left hover:border-white/60">
+                    <span className="block text-sm font-semibold leading-snug">{s.title}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-(--af-grey-light)">{s.needs}</span>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-(--af-grey-light)">We don&apos;t charge for Hana. You connect your own AI account and pay it directly. In our test, one character and one manga page cost about 5 cents.</p>
-            <h2 className="mt-6 text-lg font-bold">What Hana made in our test</h2>
-            <div className="mt-3 grid grid-cols-2 items-start gap-2">
-              {[['character', 'A character', 293, 439], ['manga', 'A manga page', 640, 954]].map(([file, label, w, h]) => (
-                <figure key={file}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/examples/${file}.jpg`} alt={`${label} made by Hana`} width={Number(w)} height={Number(h)} className="h-auto w-full rounded-xl" />
-                  <figcaption className="mt-1 text-sm text-(--af-grey-light)">{label}</figcaption>
-                </figure>
-              ))}
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hana/hero.jpg" alt="Hana in armor, facing a burning castle" width={1672} height={941} loading="lazy" className="mt-6 h-auto w-full rounded-2xl brightness-125" />
+            <p className="mt-3 text-sm text-(--af-grey-light)">We don&apos;t charge for Hana. You connect your own AI account and pay it directly. In our test, a character and a manga page cost about 5 cents together.</p>
             <details className="mt-6 border-t border-white/10 pt-2">
               <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold">About Hana <span lang="ja" className="text-(--af-red)">花</span></summary>
-              <p className="mt-2 text-sm text-(--af-grey-light)">{HANA.title}</p>
+              <p className="mt-2 text-base leading-7">Hana is our AI artist. Her character is a young woman warrior of Japan&apos;s Aizu clan.</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hana/full.jpg" alt="Hana, full length, with her swords and bow" width={421} height={1123} loading="lazy" className="mx-auto mt-4 h-auto w-full max-w-xs rounded-xl" />
-              <dl className="mt-4 space-y-3 text-base">
-                {HANA.facts.map(([label, value]) => (
-                  <div key={label}><dt className="text-sm text-(--af-grey-light)">{label}</dt><dd>{value}</dd></div>
-                ))}
-              </dl>
-              <p className="mt-5 text-base leading-7">{HANA.backstory}</p>
-              <blockquote className="mt-5 border-l-2 border-(--af-red) pl-4">
-                <p lang="ja" className="text-base leading-7">{HANA.mottoJa}</p>
-                <p className="mt-2 text-sm text-(--af-grey-light)">{HANA.motto}</p>
-              </blockquote>
+              <img src="/hana/hero.jpg" alt="Hana in armor, facing a burning castle" width={1672} height={941} loading="lazy" className="mt-3 h-auto w-full rounded-xl brightness-125" />
             </details>
           </div>
         ) : (
@@ -309,6 +293,11 @@ export function StudioChat() {
       </main>
 
       <footer className="sticky bottom-0 bg-(--af-black) px-4 pb-3 pt-2">
+        {pick && !busy && !setup && (
+          <button type="button" onClick={() => send(pick.prompt, pick.kind)} className="af-btn-primary mx-auto mb-2 block min-h-12 w-full max-w-2xl rounded-full px-5 text-base font-semibold">
+            {key ? 'Start: ' : 'Connect your AI to '}{key ? pick.title : pick.title.charAt(0).toLowerCase() + pick.title.slice(1)}
+          </button>
+        )}
         {messages.length > 0 && (
           <div className="mx-auto mb-2 flex max-w-2xl gap-2 overflow-x-auto" aria-label="Make something else">
             {STARTERS.map((s) => (
@@ -322,7 +311,7 @@ export function StudioChat() {
               setDraft(text)
               const held = readPending()
               if (!text.trim()) dropRequest()
-              else if (held) holdRequest(text, held.kind)
+              else if (held && !held.starter) holdRequest(text, held.kind)
             }} rows={1} aria-label="Message Hana" placeholder="Tell Hana what to make"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(draft) } }}
             className="min-h-12 max-h-40 min-w-0 flex-1 resize-none rounded-3xl border border-white/20 bg-white/5 px-5 py-3 text-base focus:border-white/60 focus:outline-none" />

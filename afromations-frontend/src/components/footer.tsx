@@ -1,6 +1,5 @@
 const footerLinks = [
   { label: 'Hana', href: '/' },
-  { label: 'DUAL', href: '/dual' },
   { label: 'Hire the studio', href: '/apply?path=project' },
   { label: 'Join as an artist', href: '/apply?path=artist' },
 ]

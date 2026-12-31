@@ -14,16 +14,7 @@ const ARTIST_TYPES = [
   'Other',
 ]
 
-const INTERESTS = [
-  'Paid character collaborations',
-  'Merchandise licensing',
-  'Human finish and production work',
-  'Artist promotion and booking referrals',
-  'Provenance / certificate records',
-  'Drops and campaign launches',
-]
-
-type ApplicationPath = 'artist' | 'project' | 'hana'
+type ApplicationPath = 'artist' | 'project'
 type OriginalCharacterStatus = 'yes' | 'in_progress' | 'no'
 
 interface FormState {
@@ -69,20 +60,10 @@ export function ApplicationForm() {
 
   useEffect(() => {
     const path = new URLSearchParams(window.location.search).get('path')
-    if (path === 'hana' || path === 'artist' || path === 'project') {
+    if (path === 'artist' || path === 'project') {
       setForm((current) => ({ ...current, path }))
     }
   }, [])
-
-  const toggleArray = (field: 'artistType' | 'interests', value: string) => {
-    setForm((current) => {
-      const values = current[field]
-      return {
-        ...current,
-        [field]: values.includes(value) ? values.filter((item) => item !== value) : [...values, value],
-      }
-    })
-  }
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -96,7 +77,7 @@ export function ApplicationForm() {
       setErrorMsg('Check your email address. It should look like name@site.com.')
       return
     }
-    if (form.path !== 'project' && !form.age21Confirmed) {
+    if (form.path === 'artist' && !form.age21Confirmed) {
       setErrorMsg('You must confirm that you are 21 or older.')
       return
     }
@@ -154,126 +135,21 @@ export function ApplicationForm() {
     )
   }
 
-  const extras = (<>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-2 block text-xs text-(--af-grey-light)">Portfolio or booking URL</span>
-          <input
-            type="url"
-            value={form.portfolioUrl}
-            onChange={(event) => setForm((current) => ({ ...current, portfolioUrl: event.target.value }))}
-            className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-            placeholder="https://"
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-xs text-(--af-grey-light)">Instagram handle</span>
-          <input
-            type="text"
-            value={form.instagram}
-            onChange={(event) => setForm((current) => ({ ...current, instagram: event.target.value }))}
-            className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-            placeholder="@handle"
-          />
-        </label>
-      </div>
-
-      {form.path !== 'project' && (
-      <fieldset>
-        <legend className="text-xs text-(--af-grey-light)">Do you have original characters or original flash?</legend>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {[
-            ['yes', 'Yes — ready to show'],
-            ['in_progress', 'In development'],
-            ['no', 'Not yet'],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setForm((current) => ({ ...current, hasOriginalCharacters: value as OriginalCharacterStatus }))}
-              className={`border px-4 py-3 text-xs transition-colors ${
-                form.hasOriginalCharacters === value
-                  ? 'border-(--af-red) bg-(--af-red)/15 text-(--af-cream)'
-                  : 'border-white/10 text-(--af-grey-light) hover:border-white/30'
-              }`}
-              aria-pressed={form.hasOriginalCharacters === value}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      )}
-
-      <label className="block">
-        <span className="mb-2 block text-xs text-(--af-grey-light)">
-          {form.path === 'artist'
-            ? 'What kind of collaboration or promotion would help you most?'
-            : form.path === 'project'
-              ? 'Your project: what it is, when you need it, and your budget range *'
-              : 'What do you want Hana to build around your character?'}
-        </span>
-        <textarea
-          rows={5}
-          value={form.collaborationGoal}
-          onChange={(event) => setForm((current) => ({ ...current, collaborationGoal: event.target.value }))}
-          className="w-full resize-y border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-          placeholder="Tell us about the work, the audience, and what you want to happen next."
-        />
-      </label>
-
-      {form.path === 'artist' && (
-      <fieldset>
-        <legend className="text-xs text-(--af-grey-light)">Areas of interest</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {INTERESTS.map((interest) => {
-            const selected = form.interests.includes(interest)
-            return (
-              <button
-                key={interest}
-                type="button"
-                onClick={() => toggleArray('interests', interest)}
-                className={`rounded-full border px-4 py-2 text-xs transition-colors ${
-                  selected
-                    ? 'border-(--af-red) bg-(--af-red) text-(--af-cream)'
-                    : 'border-white/15 text-(--af-grey-light) hover:border-white/35'
-                }`}
-                aria-pressed={selected}
-              >
-                {interest}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
-      )}
-
-  </>)
-
   return (
     <form onSubmit={submit} className="space-y-8" noValidate>
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} /></label>
         </div>
-      <nav aria-label="What are you here for?" className="grid grid-cols-2 gap-2">
-        {([['project', 'I need work done'], ['artist', 'I am an artist']] as const).map(([path, label]) => (
-          <a key={path} href={`/apply?path=${path}`} aria-current={form.path === path ? 'page' : undefined}
-            className={`flex min-h-12 items-center justify-center rounded-full border px-3 text-sm font-semibold ${form.path === path ? 'border-(--af-red) bg-(--af-red)/15' : 'border-white/20 text-(--af-grey-light)'}`}>
-            {label}
-          </a>
-        ))}
-      </nav>
-
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-xs text-(--af-grey-light)">Name or studio name *</span>
+          <span className="mb-2 block text-xs text-(--af-grey-light)">Your name *</span>
           <input
             type="text"
             required
             value={form.name}
             onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
             className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-            placeholder="Your name or shop"
+            placeholder="Your name"
           />
         </label>
         <label className="block">
@@ -289,74 +165,39 @@ export function ApplicationForm() {
         </label>
       </div>
 
-      <label className="block">
-        <span className="mb-2 block text-xs text-(--af-grey-light)">City and studio / shop</span>
-        <input
-          type="text"
-          value={form.cityAndShop}
-          onChange={(event) => setForm((current) => ({ ...current, cityAndShop: event.target.value }))}
-          className="w-full border border-white/10 bg-white/5 px-4 py-3 text-sm text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none"
-          placeholder="City, studio or shop"
-        />
-      </label>
-
       {form.path === 'artist' && (
-      <fieldset>
-        <legend className="text-xs text-(--af-grey-light)">Artist type * — select all that apply</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {ARTIST_TYPES.map((type) => {
-            const selected = form.artistType.includes(type)
-            return (
-              <button
-                key={type}
-                type="button"
-                onClick={() => toggleArray('artistType', type)}
-                className={`rounded-full border px-4 py-2 text-xs transition-colors ${
-                  selected
-                    ? 'border-(--af-red) bg-(--af-red) text-(--af-cream)'
-                    : 'border-white/15 text-(--af-grey-light) hover:border-white/35'
-                }`}
-                aria-pressed={selected}
-              >
-                {type}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
+        <>
+          <label className="block">
+            <span className="mb-2 block text-sm text-(--af-grey-light)">What kind of art? *</span>
+            <select required value={form.artistType[0] ?? ''} onChange={(event) => setForm((current) => ({ ...current, artistType: event.target.value ? [event.target.value] : [] }))}
+              className="min-h-12 w-full border border-white/10 bg-(--af-grey) px-4 text-base text-(--af-cream)">
+              <option value="">Pick one</option>
+              {ARTIST_TYPES.map((type) => <option key={type}>{type}</option>)}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-sm text-(--af-grey-light)">Link to your work</span>
+            <input type="url" value={form.portfolioUrl} onChange={(event) => setForm((current) => ({ ...current, portfolioUrl: event.target.value }))} placeholder="https://"
+              className="min-h-12 w-full border border-white/10 bg-white/5 px-4 text-base text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none" />
+          </label>
+        </>
       )}
 
-      {form.path === 'project' ? extras : (
-        <details className="border border-white/10 p-4">
-          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Tell us more (optional)</summary>
-          <div className="mt-4 space-y-8">{extras}</div>
-        </details>
+      {form.path === 'project' && (
+        <label className="block">
+          <span className="mb-2 block text-sm text-(--af-grey-light)">What do you need? *</span>
+          <textarea rows={5} value={form.collaborationGoal} onChange={(event) => setForm((current) => ({ ...current, collaborationGoal: event.target.value }))}
+            placeholder="What it is, when you need it, and your budget"
+            className="w-full resize-y border border-white/10 bg-white/5 px-4 py-3 text-base text-(--af-cream) placeholder:text-(--af-grey-light) focus:border-white/30 focus:outline-none" />
+        </label>
       )}
 
       <div className="space-y-3 border border-white/10 bg-white/5 p-5">
-        {form.path !== 'project' && (
-          <>
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={form.openToBuildInPublic}
-            onChange={(event) => setForm((current) => ({ ...current, openToBuildInPublic: event.target.checked }))}
-            className="mt-1 accent-(--af-red)"
-          />
-          <span className="text-sm text-(--af-grey-light)">
-            I am open to a credited public case study. Final publication would still require my approval.
-          </span>
-        </label>
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={form.age21Confirmed}
-            onChange={(event) => setForm((current) => ({ ...current, age21Confirmed: event.target.checked }))}
-            className="mt-1 accent-(--af-red)"
-          />
-          <span className="text-sm text-(--af-grey-light)">I confirm that I am 21 years of age or older. *</span>
-        </label>
-          </>
+        {form.path === 'artist' && (
+          <label className="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" checked={form.age21Confirmed} onChange={(event) => setForm((current) => ({ ...current, age21Confirmed: event.target.checked }))} className="mt-1 h-5 w-5 accent-(--af-red)" />
+            <span className="text-sm text-(--af-grey-light)">I confirm that I am 21 years of age or older. *</span>
+          </label>
         )}
         <label className="flex cursor-pointer items-start gap-3">
           <input
@@ -386,9 +227,7 @@ export function ApplicationForm() {
           ? 'Submitting…'
           : form.path === 'artist'
             ? 'Send my work'
-            : form.path === 'project'
-              ? 'Send my project'
-              : 'Send question'}
+            : 'Send my project'}
       </button>
 
     </form>

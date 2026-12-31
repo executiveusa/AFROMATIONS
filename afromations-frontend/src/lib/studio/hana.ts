@@ -10,9 +10,9 @@ export const DEFAULT_IMAGE_MODEL = 'google/gemini-nano-banana-2.1'
 export type Kind = 'chat' | 'character' | 'manga' | 'model3d' | 'short'
 
 export const STARTERS: { kind: Kind; title: string; prompt: string; needs: string }[] = [
-  { kind: 'character', title: 'Make a character', needs: 'A picture and who they are', prompt: 'Create an animated character: a young courier from a rainy future Seattle who can hear machines.' },
+  { kind: 'character', title: 'Make a character', needs: 'A picture and who they are', prompt: 'Make an anime character: a young courier from a rainy future Seattle who can hear machines.' },
   { kind: 'manga', title: 'Make a manga page', needs: 'A script and one drawn page', prompt: 'Create a manga: page one of a story about a girl who finds a talking paintbrush.' },
-  { kind: 'model3d', title: 'Make a 3D character', needs: 'A file for Blender, a free 3D app', prompt: 'Create a 3D character: a chibi fox mage with a big hood and a lantern staff.' },
+  { kind: 'model3d', title: 'Make a 3D script', needs: 'A Blender script you run yourself', prompt: 'Create a 3D character: a chibi fox mage with a big hood and a lantern staff.' },
   { kind: 'short', title: 'Plan a short video', needs: 'A shot by shot list, not a video yet', prompt: 'Create an anime short: a boxer walks to the ring while the city watches on screens.' },
 ]
 
