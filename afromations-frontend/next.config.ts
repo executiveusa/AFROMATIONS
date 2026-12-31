@@ -12,17 +12,6 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     ] }]
   },
-  // Thin or empty pages now point at the few that matter. Temporary, so they can come back.
-  async redirects() {
-    return [
-      ['/work', '/dual'],
-      ['/studio', '/'],
-      ['/hana', '/'],
-      ['/stories', '/'],
-      ['/store/:path*', '/'],
-      ['/artists', '/apply?path=artist'],
-    ].map(([source, destination]) => ({ source, destination, permanent: false }))
-  },
   transpilePackages: ['tegaki', '@yui540/comimi'],
   webpack(config) {
     config.module.rules.push({
