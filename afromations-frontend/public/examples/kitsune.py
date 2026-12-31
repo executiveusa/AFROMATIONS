@@ -85,17 +85,22 @@ ball("Head", HEAD, (1, 1, 1), skin)
 for side in (-1, 1):
     x, z = 0.36 * side, -0.02
     turn = (0, 0, math.asin(x) * 0.9)
-    ball("EyeWhite", front(x, z, -0.02), (0.21, 0.07, 0.25), white, turn)
-    ball("Iris", front(x * 0.98, z - 0.02, 0.035), (0.15, 0.05, 0.2), iris, turn)
-    ball("Pupil", front(x * 0.97, z - 0.03, 0.075), (0.08, 0.03, 0.12), dark, turn)
-    ball("Shine", front(x * 0.97 - 0.05, z + 0.07, 0.11), (0.045, 0.02, 0.055), white, turn)
-    rod("Lash", front(x - 0.2, z + 0.23, 0.05), front(x + 0.2, z + 0.23, 0.05), 0.028, dark)
-    ball("Blush", front(0.56 * side, -0.3, 0.0), (0.14, 0.04, 0.08), pink, (0, 0, math.asin(0.56 * side)))
+    ball("EyeWhite", front(x, z, -0.02), (0.22, 0.07, 0.31), white, turn)
+    ball("Iris", front(x * 0.98, z - 0.02, 0.035), (0.175, 0.05, 0.27), iris, turn)
+    ball("Pupil", front(x * 0.97, z - 0.01, 0.075), (0.085, 0.03, 0.15), dark, turn)
+    ball("Shine", front(x * 0.97 - 0.07, z + 0.12, 0.13), (0.065, 0.02, 0.075), white, turn)
+    ball("Glint", front(x * 0.97 + 0.06, z - 0.13, 0.12), (0.03, 0.015, 0.035), white, turn)
+    for x0, z0, x1, z1 in ((-0.22, 0.24, -0.08, 0.32), (-0.08, 0.32, 0.1, 0.31), (0.1, 0.31, 0.24, 0.2)):
+        rod("Lash", front(x + x0 * side, z + z0, 0.07), front(x + x1 * side, z + z1, 0.07), 0.034, dark)
+    for i in range(3):
+        bx = (0.5 + 0.07 * i) * side
+        rod("Blush", front(bx, -0.37, 0.035), front(bx + 0.04 * side, -0.29, 0.035), 0.012, pink)
 animal = LOOK["ears"] != "human"
 if animal:
-    ball("Muzzle", front(0, -0.38, -0.08), (0.3, 0.2, 0.18), white)
-    ball("Nose", front(0, -0.3, 0.14), (0.08, 0.06, 0.055), dark)
-    ball("Mouth", front(0, -0.46, 0.13), (0.09, 0.03, 0.035), dark)
+    ball("Muzzle", front(0, -0.45, -0.1), (0.25, 0.15, 0.13), white)
+    ball("Nose", front(0, -0.39, 0.07), (0.05, 0.035, 0.032), dark)
+    for side in (-1, 1):
+        rod("Mouth", front(0, -0.49, 0.075), front(0.09 * side, -0.46, 0.075), 0.014, dark)
 else:
     ball("Nose", front(0, -0.24, 0.01), (0.045, 0.045, 0.04), skin)
     ball("Mouth", front(0, -0.43, 0.005), (0.13, 0.03, 0.045), dark)
@@ -104,8 +109,9 @@ else:
 if LOOK["hair"] != "none":
     low = -0.75 if LOOK["hair"] == "long" else -0.25
     shell("Hair", 1.06, lambda d: (d.y > -0.3 and d.z > low) or d.z > 0.62 or (abs(d.x) > 0.86 and d.y > -0.45 and d.z > low), hair)
-    for i, x in enumerate((-0.45, -0.15, 0.15, 0.45)):
-        ball("Bang", front(x, 0.6 - abs(x) * 0.12, 0.03), (0.2, 0.09, 0.3), hair, (math.radians(-35), math.radians(32 if i < 2 else -32), 0))
+    for x, long, lean in ((-0.56, 0.62, 20), (-0.3, 0.56, 30), (-0.04, 0.66, 34), (0.26, 0.5, -24), (0.52, 0.6, -20)):
+        lock = cone("Bang", front(x, 0.62 - x * x * 0.3, 0.075), 0.005, 0.2, long, hair, (math.radians(-36), math.radians(lean), 0))
+        lock.scale = (1, 0.3, 1)
     if LOOK["hair"] == "bun":
         ball("Bun", HEAD + Vector((0, 0.35, 1.12)), (0.38, 0.38, 0.38), hair)
     if LOOK["hair"] == "spiky":
@@ -204,9 +210,65 @@ def option(flag):
 
 if option("--glb"):
     bpy.ops.export_scene.gltf(filepath=option("--glb"), export_format="GLB", export_apply=True)
+
+# Anime look: two flat tones per color and an ink line. Done after the 3D file is saved, which keeps plain colors.
+LIGHT = Vector((-0.45, -0.75, 0.5)).normalized()
+
+def cel(m):
+    b = m.node_tree.nodes.get("Principled BSDF") if m.node_tree else None
+    if b is None:
+        return
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    if b.inputs["Emission Strength"].default_value > 0:
+        return
+    c = list(b.inputs["Base Color"].default_value)
+    nodes.clear()
+    geo, dot, ramp = nodes.new("ShaderNodeNewGeometry"), nodes.new("ShaderNodeVectorMath"), nodes.new("ShaderNodeValToRGB")
+    dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = LIGHT
+    ramp.color_ramp.interpolation = "CONSTANT"
+    first = ramp.color_ramp.elements[0]
+    first.position, first.color = 0.0, (c[0] * 0.5, c[1] * 0.45, c[2] * 0.65, 1)
+    lit = ramp.color_ramp.elements[1]
+    lit.position, lit.color = 0.32, (c[0], c[1], c[2], 1)
+    glow, out = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeOutputMaterial")
+    links.new(geo.outputs["Normal"], dot.inputs[0])
+    links.new(dot.outputs["Value"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], glow.inputs["Color"])
+    links.new(glow.outputs["Emission"], out.inputs["Surface"])
+
+for m in list(bpy.data.materials):
+    cel(m)
+
+ink = bpy.data.materials.new("Ink")
+ink.use_nodes = True
+ink.use_backface_culling = True
+n, l = ink.node_tree.nodes, ink.node_tree.links
+n.clear()
+geo, mix = n.new("ShaderNodeNewGeometry"), n.new("ShaderNodeMixShader")
+line, clear, out = n.new("ShaderNodeEmission"), n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeOutputMaterial")
+line.inputs["Color"].default_value = (0.012, 0.006, 0.012, 1)
+l.new(geo.outputs["Backfacing"], mix.inputs["Fac"])
+l.new(line.outputs["Emission"], mix.inputs[1])
+l.new(clear.outputs["BSDF"], mix.inputs[2])
+l.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+thin = ("EyeWhite", "Bang", "Iris", "Pupil", "Shine", "Glint", "Lash", "Blush", "Mouth", "Nose")
+for o in list(scene.collection.all_objects):
+    if o.type != "MESH" or o.name.startswith(thin):
+        continue
+    bpy.context.view_layer.update()
+    o.data.materials.append(ink)
+    edge = o.modifiers.new("Ink", "SOLIDIFY")
+    edge.thickness = 0.028 / max(min(abs(v) for v in o.scale), 0.05)
+    edge.offset = 1
+    edge.use_flip_normals = True
+    edge.material_offset = 1
+    edge.show_viewport = False
 if option("--render"):
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24
+    scene.cycles.transparent_max_bounces = 64
     scene.render.resolution_x = scene.render.resolution_y = 1024
     scene.render.filepath = option("--render")
     bpy.ops.render.render(write_still=True)

@@ -1,7 +1,7 @@
 'use client'
 
 import { Reply } from './reply'
-import { PLAN_FULL, PLAN_TOP } from '@/lib/studio/example-plan'
+import { PLAN_FULL, PLAN_SHOT } from '@/lib/studio/example-plan'
 import { Navbar } from '@/components/navbar'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
@@ -18,7 +18,7 @@ type Message = Turn & { id: number; image?: string; error?: boolean }
 const EXAMPLES = [
   { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 640, height: 954, max: '', note: '', file: '' },
   { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier in the rain', width: 848, height: 1264, max: '', note: '', file: '' },
-  { label: 'A 3D script', asked: 'A chibi fox mage with a big hood and a lantern staff.', src: '/examples/kitsune.jpg', alt: 'The fox mage from the script, rendered in Blender', width: 900, height: 900, max: '', note: 'This is the script after we ran it in Blender, a free 3D app.', file: '/examples/kitsune.py' },
+  { label: 'A 3D script', asked: 'A chibi fox mage with a big hood and a lantern staff.', src: '/examples/kitsune.jpg', alt: 'The fox mage from the script, rendered in Blender', width: 900, height: 900, max: '', note: 'A preset chibi: Hana picks the colors, ears, hair, outfit and prop. This is that script run in Blender, a free 3D app.', file: '/examples/kitsune.py' },
 ]
 
 // A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
@@ -255,7 +255,7 @@ export function StudioChat() {
               {EXAMPLES.map((e) => (
                 <figure key={e.src} className="rounded-2xl border border-white/15 p-3">
                   <figcaption className="text-sm"><span className="font-semibold">{e.label}.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;{e.asked}&rdquo;</figcaption>
-                  <button type="button" onClick={() => { setWhole(false); setZoom(e) }} aria-label={`Enlarge: ${e.alt}`} className="mt-2 block w-full cursor-zoom-in">
+                  <button type="button" onClick={() => { setWhole(true); setZoom(e) }} aria-label={`Enlarge: ${e.alt}`} className="mt-2 block w-full cursor-zoom-in">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={e.src} alt={e.alt} width={e.width} height={e.height} className={`mx-auto h-auto w-full rounded-lg ${e.max}`} />
                   </button>
@@ -265,11 +265,7 @@ export function StudioChat() {
               ))}
               <figure className="rounded-2xl border border-white/15 p-3">
                 <figcaption className="text-sm"><span className="font-semibold">A short video plan.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;A boxer walks to the ring while the city watches on screens.&rdquo;</figcaption>
-                <ol className="mt-2 space-y-2 text-sm leading-6">
-                  {PLAN_TOP.map(([n, time, action]) => (
-                    <li key={n}><span className="font-semibold">Shot {n}, {time}.</span> {action}</li>
-                  ))}
-                </ol>
+                <p className="mt-2 text-sm leading-6"><span className="font-semibold">Shot {PLAN_SHOT[0]}, {PLAN_SHOT[1]}.</span> {PLAN_SHOT[2]}</p>
                 <details className="mt-2 text-sm leading-6">
                   <summary className="min-h-11 cursor-pointer py-2 font-semibold">Read the whole plan</summary>
                   <Reply text={PLAN_FULL} />
