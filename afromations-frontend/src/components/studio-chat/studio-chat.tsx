@@ -16,8 +16,8 @@ import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/
 type Message = Turn & { id: number; image?: string; error?: boolean }
 
 const EXAMPLES = [
-  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 640, height: 954, max: '' },
-  { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier in the rain', width: 848, height: 1264, max: '' },
+  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 848, height: 1264, max: '' },
+  { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier with her bike in the rain', width: 700, height: 523, max: '' },
 ]
 
 // A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
@@ -75,6 +75,10 @@ export function StudioChat() {
     if (zoom) zoomRef.current?.showModal()
   }, [zoom])
   const [picked, setPicked] = useState<Kind | null>(null)
+  const [free, setFree] = useState(false)
+  useEffect(() => {
+    fetch('/api/free-try').then((r) => r.json()).then((d) => setFree(!!d.available)).catch(() => {})
+  }, [])
   const pick = STARTERS.find((s) => s.kind === picked)
   const end = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
@@ -182,6 +186,36 @@ export function StudioChat() {
     }
   }
 
+  // The one try the studio pays for. Uses the starter the visitor picked, or what they typed.
+  const freeRequest = pick ? { kind: pick.kind, text: pick.prompt } : { kind: kindFromText(draft), text: draft.trim() }
+  const canFree = free && !key && !!freeRequest.text && (freeRequest.kind === 'character' || freeRequest.kind === 'manga')
+
+  const tryFree = async () => {
+    if (!canFree || busy) return
+    const { kind, text } = freeRequest
+    setSetup(false)
+    setNotice('')
+    setBusy('Hana is writing and drawing… this can take a minute.')
+    try {
+      const response = await fetch('/api/free-try', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, request: text }) })
+      const data = await response.json().catch(() => null)
+      if (!response.ok || !data?.image) throw new Error(data?.error ?? 'Hana could not finish that. Please try again.')
+      const image = await toInk(data.image)
+      add({ role: 'user', content: text })
+      add({ role: 'assistant', content: data.reply })
+      add({ role: 'assistant', content: kind === 'manga' ? 'Your first page.' : 'Your character.', image })
+      dropRequest()
+      setPicked(null)
+      setDraft('')
+      setFree(false)
+      setNotice('That was your free one. Connect your AI to make more.')
+    } catch (e) {
+      setNotice((e as Error).message)
+    } finally {
+      setBusy('')
+    }
+  }
+
   const useTypedKey = () => {
     const value = typedKey.trim()
     if (!value) return
@@ -225,13 +259,19 @@ export function StudioChat() {
                 <p className="mt-1 text-sm text-(--af-grey-light)">You get: {pick.needs.charAt(0).toLowerCase() + pick.needs.slice(1)}.</p>
               </div>
             )}
+            {canFree && (
+              <>
+                <button type="button" onClick={tryFree} className="af-btn-primary min-h-12 w-full rounded-full text-base font-semibold">Make it now, free</button>
+                <p className="text-sm text-(--af-grey-light)">One free picture per visitor, paid by the studio. To make more, connect your own AI:</p>
+              </>
+            )}
             <ol className="list-decimal space-y-1 pl-5 text-base">
               <li>Make an account at OpenRouter, the AI service Hana uses.</li>
               <li>Add a few dollars of credit and set a spending limit.</li>
               <li>Come back here and {pick ? 'tap Start' : 'tell Hana what to make'}.</li>
             </ol>
             <p className="text-sm text-(--af-grey-light)">You pay OpenRouter, not us.</p>
-            <button type="button" onClick={() => startConnect()} className="af-btn-primary min-h-12 w-full rounded-full text-base font-semibold">
+            <button type="button" onClick={() => startConnect()} className={`${canFree ? 'border border-white/25' : 'af-btn-primary'} min-h-12 w-full rounded-full text-base font-semibold`}>
               Connect with OpenRouter
             </button>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); useTypedKey() }}>

@@ -64,3 +64,29 @@ test('manga is the only style, for every request and picture, whatever is asked'
   const look = parseLook('```json\n{"name":"Kon","skin":"#e8833a","eyes":"#0000ff"}\n```')
   for (const c of [look.skin, look.eyes, look.hair_color, look.outfit_color, look.accent]) assert.match(c, /^#([0-9a-f]{2})\1\1$/)
 })
+
+const freeTry = await import('../src/lib/free-try.ts')
+const memory = () => {
+  const paths = new Set()
+  return {
+    paths,
+    claim: async (p) => (paths.has(p) ? false : (paths.add(p), true)),
+    count: async (prefix) => [...paths].filter((p) => p.startsWith(prefix)).length,
+    release: async (p) => void paths.delete(p),
+  }
+}
+test('free try: one per visitor, and never more than the fixed number of tries, even all at once', async () => {
+  const ledger = memory()
+  assert.equal(await freeTry.reserve(ledger, 'a'), 'ok')
+  assert.equal(await freeTry.reserve(ledger, 'a'), 'used')
+  const all = await Promise.all(Array.from({ length: freeTry.MAX_TRIES + 50 }, (_, i) => freeTry.reserve(ledger, `v${i}`)))
+  assert.equal(all.filter((r) => r === 'ok').length, freeTry.MAX_TRIES - 1)
+  assert.equal(await ledger.count('free-try/slot/'), freeTry.MAX_TRIES)
+  assert.equal(await freeTry.reserve(ledger, 'late'), 'gone')
+})
+test('free try: the studio key is only used when the provider itself caps it at $10 with no refill', () => {
+  assert.equal(freeTry.keyIsCapped({ limit: 10, limit_reset: null, limit_remaining: 9 }), true)
+  for (const bad of [{ limit: null, limit_remaining: 9 }, { limit: 11, limit_remaining: 11 }, { limit: 10, limit_reset: 'daily', limit_remaining: 9 }, { limit: 10, limit_remaining: 0.05 }, undefined]) {
+    assert.equal(freeTry.keyIsCapped(bad), false)
+  }
+})

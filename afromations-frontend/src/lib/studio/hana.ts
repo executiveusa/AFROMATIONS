@@ -55,7 +55,7 @@ export const wantsImage = (kind: Kind) => kind === 'character' || kind === 'mang
 // The style rule goes last so it wins over the request and the notes.
 export function imagePrompt(kind: Kind, request: string, script: string) {
   const what = kind === 'manga'
-    ? 'One Japanese manga page with 4 to 6 panels ordered right to left then top to bottom, speech balloons read right to left, clean G-pen ink, screentones, speed lines, no watermark.'
+    ? 'One single tall portrait Japanese manga page (2:3, never a two page spread) with 4 to 6 panels ordered right to left then top to bottom, speech balloons read right to left, clean G-pen ink, screentones, speed lines, no watermark.'
     : 'An original Japanese manga character, full body, black ink line art with screentone shading, plain white background, no text, no watermark.'
   return `${what}\nRequest: ${request}\nNotes:\n${script.slice(0, 3000)}\nStyle rules, these override everything above: ${STYLE}`
 }
