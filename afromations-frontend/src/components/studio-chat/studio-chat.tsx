@@ -14,6 +14,11 @@ import { finishConnect, forgetKey, readKey, saveKey, startConnect } from '@/lib/
 
 type Message = Turn & { id: number; image?: string; error?: boolean }
 
+const EXAMPLES = [
+  { label: 'A manga page', asked: 'Page one of a story about a girl who finds a talking paintbrush.', src: '/examples/manga.jpg', alt: 'The manga page Hana drew: a girl finds a paintbrush that talks', width: 640, height: 954, max: '' },
+  { label: 'A character', asked: 'A young courier from a rainy future Seattle who can hear machines.', src: '/examples/character.jpg', alt: 'The character Hana drew: a young courier in a rain cape', width: 293, height: 439, max: 'max-w-[293px]' },
+]
+
 // A request typed or picked before the AI was connected. It keeps its kind through setup and the sign in redirect.
 const PENDING = 'hana.pending'
 const readPending = (): { text: string; kind: Kind; starter: boolean } | null => {
@@ -44,6 +49,11 @@ export function StudioChat() {
   const [notice, setNotice] = useState('')
   const [textModel, setTextModel] = useState(DEFAULT_TEXT_MODEL)
   const [imageModel, setImageModel] = useState(DEFAULT_IMAGE_MODEL)
+  const zoomRef = useRef<HTMLDialogElement>(null)
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null)
+  useEffect(() => {
+    if (zoom) zoomRef.current?.showModal()
+  }, [zoom])
   const [picked, setPicked] = useState<Kind | null>(null)
   const pick = STARTERS.find((s) => s.kind === picked)
   const end = useRef<HTMLDivElement>(null)
@@ -163,6 +173,14 @@ export function StudioChat() {
 
   return (
     <div className="flex min-h-[100svh] flex-col bg-(--af-black) text-(--af-cream)">
+      {zoom && (
+        <dialog ref={zoomRef} onClose={() => setZoom(null)} className="m-auto max-h-[100svh] w-full max-w-3xl overflow-auto bg-(--af-black) p-3 text-(--af-cream) backdrop:bg-black/90">
+          <button type="button" onClick={() => zoomRef.current?.close()} className="mb-2 ml-auto block min-h-11 rounded-full border border-white/25 px-5 text-sm font-semibold">Close</button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={zoom.src} alt={zoom.alt} className="h-auto w-full" />
+        </dialog>
+      )}
+
       <Navbar action={
         <button type="button" onClick={() => setSetup((v) => !v)} aria-expanded={setup} className="min-h-11 whitespace-nowrap rounded-full border border-white/20 px-4 text-sm font-semibold">
           {key ? 'Your AI: connected' : 'Connect your AI'}
@@ -205,16 +223,11 @@ export function StudioChat() {
         </section>
       )}
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-16">
+      <main className={`mx-auto w-full flex-1 px-4 pt-16 ${messages.length === 0 ? 'max-w-4xl' : 'max-w-2xl'}`}>
         {messages.length === 0 ? (
           <div className="pb-6 pt-4">
             <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl" style={{ fontFamily: 'Sora, sans-serif' }}>Make anime characters and manga pages.</h1>
-            <figure className="mt-3 rounded-2xl border border-white/15 p-3">
-              <figcaption className="text-sm"><span className="text-(--af-grey-light)">We asked Hana, our AI artist:</span> &ldquo;Page one of a story about a girl who finds a talking paintbrush.&rdquo;</figcaption>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/examples/manga.jpg" alt="The manga page Hana drew: a girl finds a paintbrush that talks" width={640} height={954} fetchPriority="high" className="mx-auto mt-2 h-[34svh] w-auto rounded-lg sm:h-[28rem]" />
-            </figure>
-            <ul className="mt-3 grid grid-cols-2 gap-2">
+            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {STARTERS.map((s) => (
                 <li key={s.kind}>
                   <button type="button" onClick={() => send(s.prompt, s.kind)} className="h-full min-h-14 w-full rounded-2xl border border-white/25 px-3 py-2 text-left hover:border-white/60">
@@ -225,6 +238,19 @@ export function StudioChat() {
               ))}
             </ul>
             <p className="mt-3 text-sm text-(--af-grey-light)">We don&apos;t charge for Hana. You connect your own AI account and pay it directly. In our test, a character and a manga page cost about 5 cents together.</p>
+            <h2 className="mt-6 text-lg font-bold">What Hana made in our test</h2>
+            <p className="text-sm text-(--af-grey-light)">Tap a picture to make it bigger.</p>
+            <div className="mt-3 grid items-start gap-5 sm:grid-cols-2">
+              {EXAMPLES.map((e) => (
+                <figure key={e.src} className="rounded-2xl border border-white/15 p-3">
+                  <figcaption className="text-sm"><span className="font-semibold">{e.label}.</span> <span className="text-(--af-grey-light)">We asked:</span> &ldquo;{e.asked}&rdquo;</figcaption>
+                  <button type="button" onClick={() => setZoom(e)} aria-label={`Enlarge: ${e.alt}`} className="mt-2 block w-full cursor-zoom-in">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={e.src} alt={e.alt} width={e.width} height={e.height} className={`mx-auto h-auto w-full rounded-lg ${e.max}`} />
+                  </button>
+                </figure>
+              ))}
+            </div>
             <details className="mt-6 border-t border-white/10 pt-2">
               <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold">About Hana <span lang="ja" className="text-(--af-red)">花</span></summary>
               <p className="mt-2 text-base leading-7">Hana is our AI artist. Her character is a young woman warrior of Japan&apos;s Aizu clan.</p>
@@ -293,9 +319,9 @@ export function StudioChat() {
       </main>
 
       <footer className="sticky bottom-0 bg-(--af-black) px-4 pb-3 pt-2">
-        {pick && !busy && !setup && (
+        {pick && key && !busy && !setup && (
           <button type="button" onClick={() => send(pick.prompt, pick.kind)} className="af-btn-primary mx-auto mb-2 block min-h-12 w-full max-w-2xl rounded-full px-5 text-base font-semibold">
-            {key ? 'Start: ' : 'Connect your AI to '}{key ? pick.title : pick.title.charAt(0).toLowerCase() + pick.title.slice(1)}
+            Start: {pick.title}
           </button>
         )}
         {messages.length > 0 && (
