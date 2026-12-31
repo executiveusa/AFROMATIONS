@@ -83,6 +83,7 @@ async function post(path: string, key: string, body: unknown) {
     body: JSON.stringify(body),
   })
   const data = await response.json().catch(() => null)
+  if (!response.ok || data?.error) console.warn('OpenRouter', path, response.status, String(data?.error?.message ?? '').slice(0, 300))
   if (response.status === 401) throw new KeyRejected(friendlyError(401))
   if (!response.ok || !data || data.error) throw new Error(friendlyError(response.ok ? 500 : response.status, data?.error?.message))
   return data
